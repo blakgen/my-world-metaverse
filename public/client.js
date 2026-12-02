@@ -4,7 +4,11 @@
    PC 키보드 + 모바일 아날로그 조이스틱
 ========================================= */
 
-/* 모바일 조이스틱 입력 */
+
+/* =========================================
+   모바일 조이스틱
+========================================= */
+
 const touchMove = {
     x: 0,
     y: 0
@@ -14,17 +18,21 @@ const joystickBase = document.getElementById("joystick-base");
 const joystickKnob = document.getElementById("joystick-knob");
 
 if (joystickBase && joystickKnob) {
+
     let activePointer = null;
 
     function resetJoystick() {
         touchMove.x = 0;
         touchMove.y = 0;
 
-        joystickKnob.style.transform = "translate(0px, 0px)";
+        joystickKnob.style.transform =
+            "translate(-50%, -50%)";
+
         activePointer = null;
     }
 
     function moveJoystick(event) {
+
         if (activePointer !== event.pointerId) return;
 
         const rect = joystickBase.getBoundingClientRect();
@@ -49,16 +57,20 @@ if (joystickBase && joystickKnob) {
         const deadZone = 0.12;
 
         touchMove.x = Math.abs(normalizedX) < deadZone
-            ? 0 : normalizedX;
+            ? 0
+            : normalizedX;
 
         touchMove.y = Math.abs(normalizedY) < deadZone
-            ? 0 : normalizedY;
+            ? 0
+            : normalizedY;
 
+        // 조이스틱 손잡이가 중심에서 벗어나지 않도록 수정
         joystickKnob.style.transform =
-            `translate(${dx}px, ${dy}px)`;
+            `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
     }
 
     joystickBase.addEventListener("pointerdown", event => {
+
         if (activePointer !== null) return;
 
         event.preventDefault();
@@ -73,7 +85,9 @@ if (joystickBase && joystickKnob) {
     joystickBase.addEventListener("pointermove", moveJoystick);
 
     joystickBase.addEventListener("pointerup", event => {
+
         if (activePointer !== event.pointerId) return;
+
         resetJoystick();
     });
 
@@ -115,13 +129,17 @@ let lastSent = 0;
 ========================================= */
 
 function addMessage(name, text, system = false) {
+
     const div = document.createElement("div");
 
     div.className = system ? "system-message" : "message";
 
     if (system) {
+
         div.textContent = text;
+
     } else {
+
         const strong = document.createElement("strong");
         strong.textContent = name;
 
@@ -150,6 +168,7 @@ function updatePeopleCount() {
 }
 
 function createPlayer(p) {
+
     playerData.set(p.id, p);
 
     if (gameScene) {
@@ -160,6 +179,7 @@ function createPlayer(p) {
 }
 
 function removePlayer(id) {
+
     playerData.delete(id);
 
     if (gameScene) {
@@ -175,29 +195,34 @@ function removePlayer(id) {
 ========================================= */
 
 socket.on("connect", () => {
+
     connectionDot.classList.add("connected");
     connectionText.textContent = "서버 연결됨";
 });
 
 socket.on("disconnect", () => {
+
     connectionDot.classList.remove("connected");
     connectionText.textContent = "연결 끊김 · 재연결 중";
 });
 
 socket.on("welcome", (data) => {
+
     selfId = data.selfId;
 
     world = data.world || world;
 
-    data.players.forEach(createPlayer);
+    (data.players || []).forEach(createPlayer);
 
-    addMessage("시스템", "월드에 접속했습니다.", false);
+    addMessage("시스템", "월드에 접속했습니다.", true);
 });
 
 socket.on("playerJoined", (p) => {
+
     createPlayer(p);
 
     if (p.id !== selfId) {
+
         addMessage(
             "시스템",
             `${p.name}님이 접속했습니다.`,
@@ -207,6 +232,7 @@ socket.on("playerJoined", (p) => {
 });
 
 socket.on("playerUpdated", (p) => {
+
     playerData.set(p.id, p);
 
     if (gameScene) {
@@ -215,6 +241,7 @@ socket.on("playerUpdated", (p) => {
 });
 
 socket.on("playerMoved", (p) => {
+
     const old = playerData.get(p.id);
 
     if (!old) return;
@@ -230,11 +257,13 @@ socket.on("playerMoved", (p) => {
 });
 
 socket.on("playerLeft", (id) => {
+
     const p = playerData.get(id);
 
     removePlayer(id);
 
     if (p && id !== selfId) {
+
         addMessage(
             "시스템",
             `${p.name}님이 나갔습니다.`,
@@ -244,6 +273,7 @@ socket.on("playerLeft", (id) => {
 });
 
 socket.on("chat", (m) => {
+
     addMessage(m.name, m.text);
 });
 
@@ -253,11 +283,18 @@ socket.on("chat", (m) => {
 ========================================= */
 
 document.getElementById("saveName").addEventListener("click", () => {
-    socket.emit("setName", nameInput.value);
+
+    const name = nameInput.value.trim();
+
+    if (!name) return;
+
+    socket.emit("setName", name);
+
     nameInput.blur();
 });
 
 nameInput.addEventListener("keydown", e => {
+
     if (e.key === "Enter") {
         document.getElementById("saveName").click();
     }
@@ -269,6 +306,7 @@ nameInput.addEventListener("keydown", e => {
 ========================================= */
 
 document.getElementById("chatForm").addEventListener("submit", (e) => {
+
     e.preventDefault();
 
     const text = chatInput.value.trim();
@@ -293,16 +331,21 @@ class WorldScene extends Phaser.Scene {
     }
 
     create() {
+
         gameScene = this;
 
+        this.sprites = new Map();
+
         this.cameras.main.setBounds(
-            0, 0,
+            0,
+            0,
             world.width,
             world.height
         );
 
         this.physics.world.setBounds(
-            0, 0,
+            0,
+            0,
             world.width,
             world.height
         );
@@ -310,7 +353,6 @@ class WorldScene extends Phaser.Scene {
         this.drawWorld();
 
         // 키보드 입력
-        // false: 입력창의 문자 입력 방해 방지
         this.keys = this.input.keyboard.addKeys(
             "W,A,S,D,UP,DOWN,LEFT,RIGHT",
             false
@@ -318,17 +360,44 @@ class WorldScene extends Phaser.Scene {
 
         this.cursors = this.input.keyboard.createCursorKeys();
 
+        // 기존 접속자 표시
         playerData.forEach(p => this.addPlayer(p));
 
-        this.cameras.main.setZoom(
-            Math.min(1, (this.scale.width - 20) / 850)
-        );
+        // 화면 비율에 맞춰 카메라 배율 조정
+        this.adjustCamera();
 
         this.scale.on("resize", () => {
-            this.cameras.main.setZoom(
-                Math.min(1, (this.scale.width - 20) / 850)
-            );
+            this.adjustCamera();
         });
+    }
+
+
+    /* =====================================
+       카메라 크기 조정
+    ===================================== */
+
+    adjustCamera() {
+
+        const width = this.scale.width;
+        const height = this.scale.height;
+
+        if (!width || !height) return;
+
+        /*
+          가로보다 세로 화면에서
+          세로 방향의 월드가 더 많이 보이도록 설정.
+        */
+
+        const zoomByWidth = width / 850;
+        const zoomByHeight = height / 550;
+
+        const zoom = Math.min(
+            1,
+            zoomByWidth,
+            zoomByHeight
+        );
+
+        this.cameras.main.setZoom(zoom);
     }
 
 
@@ -337,6 +406,7 @@ class WorldScene extends Phaser.Scene {
     ===================================== */
 
     drawWorld() {
+
         const g = this.add.graphics();
 
         // 잔디 배경
@@ -347,15 +417,21 @@ class WorldScene extends Phaser.Scene {
         g.lineStyle(1, 0x72b96e, 0.45);
 
         for (let x = 0; x < world.width; x += 60) {
+
             for (let y = 0; y < world.height; y += 60) {
+
                 g.lineBetween(
-                    x + 8, y + 15,
-                    x + 12, y + 22
+                    x + 8,
+                    y + 15,
+                    x + 12,
+                    y + 22
                 );
 
                 g.lineBetween(
-                    x + 35, y + 40,
-                    x + 39, y + 46
+                    x + 35,
+                    y + 40,
+                    x + 39,
+                    y + 46
                 );
             }
         }
@@ -380,6 +456,7 @@ class WorldScene extends Phaser.Scene {
 
         // 나무
         for (let i = 0; i < 68; i++) {
+
             const x = 50 + ((i * 193 + 71) % (world.width - 100));
             const y = 50 + ((i * 127 + 39) % (world.height - 100));
 
@@ -391,22 +468,33 @@ class WorldScene extends Phaser.Scene {
             }
 
             this.add.ellipse(
-                x, y + 15, 34, 13,
-                0x4e8e4c, 0.45
+                x,
+                y + 15,
+                34,
+                13,
+                0x4e8e4c,
+                0.45
             );
 
             this.add.rectangle(
-                x, y + 8, 9, 27,
+                x,
+                y + 8,
+                9,
+                27,
                 0x8d6543
             );
 
             this.add.circle(
-                x, y - 9, 22,
+                x,
+                y - 9,
+                22,
                 0x2f8c5b
             );
 
             this.add.circle(
-                x - 10, y - 16, 14,
+                x - 10,
+                y - 16,
+                14,
                 0x45a968
             );
         }
@@ -441,15 +529,9 @@ class WorldScene extends Phaser.Scene {
     ===================================== */
 
     addPlayer(p) {
-        if (
-            this.children.list.length === 0 ||
-            this.sprites?.has(p.id)
-        ) {
-            return;
-        }
 
-        if (!this.sprites) {
-            this.sprites = new Map();
+        if (this.sprites.has(p.id)) {
+            return;
         }
 
         const color = p.id === selfId
@@ -459,17 +541,25 @@ class WorldScene extends Phaser.Scene {
         const container = this.add.container(p.x, p.y);
 
         const shadow = this.add.ellipse(
-            0, 15, 32, 12,
-            0x25462d, 0.35
+            0,
+            15,
+            32,
+            12,
+            0x25462d,
+            0.35
         );
 
         const body = this.add.circle(
-            0, 0, 15,
+            0,
+            0,
+            15,
             color
         ).setStrokeStyle(3, 0xffffff, 0.95);
 
         const face = this.add.circle(
-            0, -3, 5,
+            0,
+            -3,
+            5,
             0xffe4c5
         );
 
@@ -502,6 +592,7 @@ class WorldScene extends Phaser.Scene {
         });
 
         if (p.id === selfId) {
+
             this.cameras.main.startFollow(
                 container,
                 true,
@@ -517,7 +608,8 @@ class WorldScene extends Phaser.Scene {
     ===================================== */
 
     updatePlayer(p) {
-        const s = this.sprites?.get(p.id);
+
+        const s = this.sprites.get(p.id);
 
         if (s) {
             s.label.setText(p.name || "탐험가");
@@ -530,9 +622,11 @@ class WorldScene extends Phaser.Scene {
     ===================================== */
 
     movePlayer(id, x, y) {
-        const s = this.sprites?.get(id);
+
+        const s = this.sprites.get(id);
 
         if (s) {
+
             s.container.setPosition(x, y);
             s.container.setDepth(y);
         }
@@ -544,9 +638,11 @@ class WorldScene extends Phaser.Scene {
     ===================================== */
 
     removePlayer(id) {
-        const s = this.sprites?.get(id);
+
+        const s = this.sprites.get(id);
 
         if (s) {
+
             s.container.destroy();
             this.sprites.delete(id);
         }
@@ -558,6 +654,7 @@ class WorldScene extends Phaser.Scene {
     ===================================== */
 
     update(time) {
+
         if (!selfId) return;
 
         const me = playerData.get(selfId);
@@ -580,6 +677,7 @@ class WorldScene extends Phaser.Scene {
 
         // PC 키보드 조작
         if (!isTyping) {
+
             if (
                 this.keys.A.isDown ||
                 this.cursors.left.isDown
@@ -609,12 +707,13 @@ class WorldScene extends Phaser.Scene {
             }
         }
 
-        // 모바일 조이스틱 조작
+        // 모바일 조이스틱
         dx += touchMove.x;
         dy += touchMove.y;
 
         // 이동
         if (dx || dy) {
+
             const len = Math.hypot(dx, dy) || 1;
 
             const delta = this.game.loop.delta / 1000;
@@ -639,6 +738,7 @@ class WorldScene extends Phaser.Scene {
 
             // 서버에 위치 전송
             if (time - lastSent > 45) {
+
                 socket.emit("move", {
                     x: me.x,
                     y: me.y
@@ -656,6 +756,7 @@ class WorldScene extends Phaser.Scene {
 ========================================= */
 
 new Phaser.Game({
+
     type: Phaser.AUTO,
 
     parent: "game",
@@ -674,7 +775,11 @@ new Phaser.Game({
     },
 
     scale: {
-        mode: Phaser.Scale.FIT,
+        /*
+          FIT 대신 RESIZE 사용.
+          실제 맵 영역 크기에 맞춰 게임 화면을 조절.
+        */
+        mode: Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH
     },
 
