@@ -16,9 +16,11 @@ function safeName(value) {
 }
 
 io.on("connection", (socket) => {
+  // 맵 중앙 아래쪽의 넓은 광장에서 시작하도록 배치합니다.
+  // 여러 사용자가 동시에 접속해도 겹치지 않도록 주변에서 무작위로 생성합니다.
   const spawn = {
-    x: 200 + Math.random() * 1400,
-    y: 160 + Math.random() * 880
+    x: 900 + (Math.random() - 0.5) * 180,
+    y: 820 + (Math.random() - 0.5) * 100
   };
   const player = {
     id: socket.id,
