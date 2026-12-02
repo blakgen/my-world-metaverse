@@ -63,4 +63,8 @@ io.on("connection", (socket) => {
 });
 
 const port = process.env.PORT || 3000;
-server.listen(port, () => console.log(`MY WORLD running on port ${port}`));
+const port = process.env.PORT || 3000;
+
+server.listen(port, "0.0.0.0", () => {
+    console.log(`MY WORLD running on port ${port}`);
+});
