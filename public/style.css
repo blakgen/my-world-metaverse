@@ -362,3 +362,102 @@ footer {
     padding: 11px;
   }
 }
+
+/* =================================
+   모바일 아날로그 조이스틱
+================================= */
+
+@media (max-width: 720px) {
+
+  .main-layout {
+    grid-template-columns: minmax(0, 1fr) 116px !important;
+    gap: 6px;
+  }
+
+  #mobile-controls {
+    display: flex !important;
+    position: relative !important;
+    grid-column: 2;
+    width: 116px;
+    height: 100%;
+    min-height: 180px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #joystick-base {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #26394dcc;
+    border: 2px solid #70869a;
+    box-shadow: 0 4px 12px #0005;
+    touch-action: none;
+  }
+
+  #joystick-base::after {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px dashed #a8bacb66;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  #joystick-knob {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    left: 50%;
+    top: 50%;
+    margin-left: -25px;
+    margin-top: -25px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #83efd0, #43bd9b);
+    border: 3px solid #d1fff0;
+    box-shadow: 0 3px 9px #0006;
+    transform: translate(0px, 0px);
+    pointer-events: none;
+  }
+
+  #joystick-base:active #joystick-knob {
+    filter: brightness(1.08);
+  }
+
+  /* 채팅이 열려도 조이스틱 영역 확보 */
+  .chat-panel {
+    right: 123px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .main-layout {
+    grid-template-columns: minmax(0, 1fr) 100px !important;
+  }
+
+  #mobile-controls {
+    width: 100px;
+  }
+
+  #joystick-base {
+    width: 94px;
+    height: 94px;
+  }
+
+  #joystick-knob {
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+  }
+
+  .chat-panel {
+    right: 106px !important;
+  }
+}
