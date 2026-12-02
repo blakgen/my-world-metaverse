@@ -131,8 +131,8 @@ class WorldScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, world.width, world.height);
     this.physics.world.setBounds(0, 0, world.width, world.height);
     this.drawWorld();
-    this.keys = this.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT");
-    this.cursors = this.input.keyboard.createCursorKeys();
+    // 입력창에서 WASD/방향키가 문자 입력을 방해하지 않도록 기본 키 캡처를 끔
+    this.keys = this.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT", false);
     playerData.forEach(p => this.addPlayer(p));
     this.cameras.main.setZoom(Math.min(1, (this.scale.width - 20) / 850));
     this.scale.on("resize", () => this.cameras.main.setZoom(Math.min(1, (this.scale.width - 20) / 850)));
@@ -199,15 +199,24 @@ class WorldScene extends Phaser.Scene {
     if (s) { s.container.destroy(); this.sprites.delete(id); }
   }
   update(time) {
+    // 채팅/닉네임 등 텍스트 입력 요소에 포커스가 있으면 게임 이동을 처리하지 않음
+    const active = document.activeElement;
+    const isTyping = active && (
+      active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.isContentEditable
+    );
+    if (isTyping) return;
+
     if (!selfId) return;
     const me = playerData.get(selfId);
     if (!me) return;
     let dx = 0, dy = 0;
     
-if (this.keys.A.isDown || this.cursors.left.isDown || touchMove.left) dx -= 1;
-if (this.keys.D.isDown || this.cursors.right.isDown || touchMove.right) dx += 1;
-if (this.keys.W.isDown || this.cursors.up.isDown || touchMove.up) dy -= 1;
-if (this.keys.S.isDown || this.cursors.down.isDown || touchMove.down) dy += 1;
+if (this.keys.A.isDown || this.keys.LEFT.isDown || touchMove.left) dx -= 1;
+if (this.keys.D.isDown || this.keys.RIGHT.isDown || touchMove.right) dx += 1;
+if (this.keys.W.isDown || this.keys.UP.isDown || touchMove.up) dy -= 1;
+if (this.keys.S.isDown || this.keys.DOWN.isDown || touchMove.down) dy += 1;
 
     if (dx || dy) {
       const len = Math.hypot(dx, dy) || 1;
