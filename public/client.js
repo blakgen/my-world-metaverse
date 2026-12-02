@@ -338,6 +338,10 @@ preload() {
     this.load.image("road-t-junction", "assets/tiles/road-t-junction.png");
     this.load.image("plaza-tile", "assets/tiles/plaza.png");
     this.load.image("snow-footprints", "assets/tiles/snow-footprints.png");
+   this.load.image(
+    "christmas-tree",
+    "assets/objects/christmas-tree.png"
+);
 }
 
     create() {
@@ -460,6 +464,15 @@ drawWorld() {
     this.add.image(900, 760, "plaza-tile")
         .setDisplaySize(432, 432)
         .setDepth(-89);
+   
+// =====================================
+// 중앙 크리스마스 트리
+// =====================================
+
+this.add.image(900, 639, "christmas-tree")
+    .setDisplaySize(430, 393)
+    .setDepth(836);
+
 
     // 맵 테두리
     const border = this.add.graphics();
