@@ -330,6 +330,16 @@ class WorldScene extends Phaser.Scene {
         super("World");
     }
 
+preload() {
+    this.load.image("snow-tile", "assets/tiles/snow.png");
+    this.load.image("road-horizontal", "assets/tiles/road-horizontal.png");
+    this.load.image("road-vertical", "assets/tiles/road-vertical.png");
+    this.load.image("road-corner", "assets/tiles/road-corner.png");
+    this.load.image("road-t-junction", "assets/tiles/road-t-junction.png");
+    this.load.image("plaza-tile", "assets/tiles/plaza.png");
+    this.load.image("snow-footprints", "assets/tiles/snow-footprints.png");
+}
+
     create() {
 
         gameScene = this;
@@ -406,123 +416,58 @@ class WorldScene extends Phaser.Scene {
     ===================================== */
 
    
+
 drawWorld() {
 
-    const g = this.add.graphics();
+    // 눈밭
+    this.add.tileSprite(
+        world.width / 2,
+        world.height / 2,
+        world.width,
+        world.height,
+        "snow-tile"
+    ).setDepth(-100);
 
-    // 다각형 그리기
-    const polygon = (points, color, alpha = 1) => {
-        g.fillStyle(color, alpha);
-        g.fillPoints(
-            points.map(p => new Phaser.Geom.Point(p[0], p[1])),
-            true
-        );
-    };
+    // 눈 발자국
+    const patches = [
+        [250, 250], [1450, 250],
+        [300, 1000], [1500, 1000],
+        [650, 400], [1200, 900]
+    ];
 
-    // =====================================
-    // 1. 눈 덮인 바닥
-    // =====================================
+    patches.forEach(([x, y]) => {
+        this.add.image(x, y, "snow-footprints")
+            .setDisplaySize(256, 256)
+            .setAlpha(0.42)
+            .setDepth(-95);
+    });
 
-    g.fillStyle(0xeaf2f7, 1);
-    g.fillRect(0, 0, world.width, world.height);
+    // 가로 돌길
+    [36, 468, 1332, 1764].forEach(x => {
+        this.add.image(x, 760, "road-horizontal")
+            .setDisplaySize(432, 432)
+            .setDepth(-90);
+    });
 
-    // 눈밭의 은은한 색상 변화
-    for (let i = 0; i < 180; i++) {
-        const x = (i * 173 + 41) % world.width;
-        const y = (i * 107 + 29) % world.height;
+    // 세로 돌길
+    [-104, 328, 1192].forEach(y => {
+        this.add.image(900, y, "road-vertical")
+            .setDisplaySize(432, 432)
+            .setDepth(-90);
+    });
 
-        g.fillStyle(
-            i % 3 === 0 ? 0xdce9f0 : 0xf5f8fb,
-            0.7
-        );
+    // 중앙 광장
+    this.add.image(900, 760, "plaza-tile")
+        .setDisplaySize(432, 432)
+        .setDepth(-89);
 
-        g.fillCircle(x, y, 12 + (i % 8));
-    }
+    // 맵 테두리
+    const border = this.add.graphics();
+    border.lineStyle(10, 0xc5d7e5, 0.9);
+    border.strokeRect(0, 0, world.width, world.height);
+    border.setDepth(-80);
+}
 
-    // =====================================
-    // 2. 마을 중앙으로 이어지는 돌길
-    // =====================================
-
-    g.lineStyle(112, 0xc4cbd0, 1);
-    g.beginPath();
-    g.moveTo(0, 620);
-    g.lineTo(420, 610);
-    g.lineTo(650, 550);
-    g.lineTo(900, 570);
-    g.lineTo(1150, 550);
-    g.lineTo(1400, 620);
-    g.lineTo(1800, 620);
-    g.strokePath();
-
-    // 세로 방향 길
-    g.lineStyle(100, 0xc4cbd0, 1);
-    g.beginPath();
-    g.moveTo(900, 0);
-    g.lineTo(900, 350);
-    g.lineTo(900, 570);
-    g.lineTo(900, 850);
-    g.lineTo(900, 1200);
-    g.strokePath();
-
-    // 길의 눈
-    g.lineStyle(4, 0xe7edf1, 0.8);
-    g.beginPath();
-    g.moveTo(0, 620);
-    g.lineTo(900, 570);
-    g.lineTo(1800, 620);
-    g.strokePath();
-
-    // =====================================
-    // 3. 입체적인 빨간 벽돌집
-    // =====================================
-
-    const drawHouse = (x, y, scale = 1) => {
-
-        const w = 112 * scale;
-        const h = 94 * scale;
-        const d = 27 * scale;
-
-        // 건물 그림자
-        g.fillStyle(0x8795a1, 0.25);
-        g.fillEllipse(
-            x + w / 2,
-            y + h + d,
-            w * 1.4,
-            24 * scale
-        );
-
-        // 오른쪽 측면
-        polygon([
-            [x + w, y + 30 * scale],
-            [x + w + d, y + 17 * scale],
-            [x + w + d, y + h],
-            [x + w, y + h + 10 * scale]
-        ], 0x762b2b);
-
-        // 정면 벽돌 벽
-        g.fillStyle(0x9f3834, 1);
-        g.fillRect(x, y + 30 * scale, w, h);
-
-        // 벽돌 무늬
-        g.lineStyle(1.5 * scale, 0x692c2b, 0.8);
-
-        for (let row = 0; row < 6; row++) {
-
-            const yy = y + (43 + row * 14) * scale;
-
-            g.lineBetween(
-                x,
-                yy,
-                x + w,
-                yy
-            );
-
-            const offset = row % 2 === 0 ? 0 : 15 * scale;
-
-            for (
-                let bx = x + offset;
-                bx < x + w;
-                bx += 30 * scale
             ) {
                 g.lineBetween(
                     bx,
@@ -1189,7 +1134,7 @@ new Phaser.Game({
     width: 1100,
     height: 620,
 
-    backgroundColor: "#83c879",
+    backgroundColor: "#eaf2fb",
 
     physics: {
         default: "arcade",
