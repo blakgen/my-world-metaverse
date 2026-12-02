@@ -6,17 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1220">
   <title>MY WORLD · 온라인 2D 월드</title>
+
   <link rel="stylesheet" href="/style.css">
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 </head>
+
 <body>
   <main class="app">
+
     <header class="topbar">
-      <div>
-        <div class="brand">MY WORLD <span class="online-dot"></span></div>
+      <div class="brand-area">
+        <div class="brand">
+          MY WORLD <span class="online-dot"></span>
+        </div>
         <div class="subtitle">함께 만나는 작은 온라인 세계</div>
       </div>
+
       <div class="status">
         <span id="connectionDot"></span>
         <span id="connectionText">서버 연결 중…</span>
@@ -24,22 +31,37 @@
     </header>
 
     <section class="main-layout">
+
+      <!-- 게임 맵 -->
       <section class="world-wrap">
+
         <div id="game"></div>
 
         <div class="name-card">
           <label for="playerName">내 이름</label>
-          <input id="playerName" maxlength="16" value="탐험가" autocomplete="off">
+          <input
+            id="playerName"
+            maxlength="16"
+            value="탐험가"
+            autocomplete="off"
+          >
           <button id="saveName" type="button">변경</button>
         </div>
 
-        <div class="help">PC: WASD / 방향키 · 모바일: 조이스틱</div>
+        <div class="help">
+          PC: WASD / 방향키 · 모바일: 조이스틱
+        </div>
+
       </section>
 
+      <!-- 모바일에서는 맵 아래에 배치 -->
       <section class="mobile-bottom">
+
+        <!-- 채팅 -->
         <aside class="chat-panel">
+
           <div class="panel-title">
-            💬 월드 채팅
+            <span>💬 월드 채팅</span>
             <span id="peopleCount">접속자 0명</span>
           </div>
 
@@ -53,26 +75,37 @@
             <input
               id="chatInput"
               maxlength="180"
-              placeholder="메시지를 입력하고 Enter…"
+              placeholder="메시지를 입력하세요..."
               autocomplete="off"
             >
             <button type="submit">전송</button>
           </form>
+
         </aside>
 
+        <!-- 모바일 조이스틱 -->
         <aside class="control-panel" aria-label="캐릭터 이동 조이스틱">
+
           <div class="control-title">이동</div>
 
           <div id="joystick-base">
             <div id="joystick-knob"></div>
           </div>
 
-          <div class="control-hint">원하는 방향으로 드래그</div>
+          <div class="control-hint">
+            원하는 방향으로 드래그
+          </div>
+
         </aside>
+
       </section>
+
     </section>
 
-    <footer>MY WORLD · 웹 브라우저에서 플레이</footer>
+    <footer>
+      MY WORLD · 웹 브라우저에서 플레이
+    </footer>
+
   </main>
 
   <script src="/client.js"></script>
