@@ -26,6 +26,8 @@ body {
   padding: 20px;
 }
 
+/* 상단 */
+
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -75,7 +77,8 @@ body {
   background: #68e6a6;
 }
 
-/* PC: 맵 왼쪽, 채팅 오른쪽 */
+/* PC 레이아웃 */
+
 .main-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 330px;
@@ -98,13 +101,16 @@ body {
   width: 100%;
   height: min(72vh, 720px);
   min-height: 420px;
+  overflow: hidden;
 }
 
 #game canvas {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
+  width: 100%;
+  height: 100%;
 }
+
+/* 닉네임 */
 
 .name-card {
   position: absolute;
@@ -174,7 +180,8 @@ button:hover {
   pointer-events: none;
 }
 
-/* PC 채팅 패널 */
+/* PC 채팅 */
+
 .mobile-bottom {
   min-width: 0;
 }
@@ -258,8 +265,11 @@ footer {
 }
 
 /* 모바일 B 디자인 */
+
 @media (max-width: 900px) {
+
   .app {
+    width: 100%;
     padding: 10px;
   }
 
@@ -268,13 +278,16 @@ footer {
     gap: 10px;
   }
 
-  /* 맵을 세로로 길게 표시 */
+  /* 맵을 세로로 길게 */
+
   #game {
-    height: min(62vh, 650px);
-    min-height: 390px;
+    height: 58svh;
+    min-height: 360px;
+    max-height: 650px;
   }
 
-  /* 채팅과 조이스틱을 맵 아래에 나란히 배치 */
+  /* 채팅 + 조이스틱 */
+
   .mobile-bottom {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 148px;
@@ -308,7 +321,8 @@ footer {
     padding: 8px 10px;
   }
 
-  /* 아날로그 조이스틱 */
+  /* 조이스틱 */
+
   .control-panel {
     display: flex;
     flex-direction: column;
@@ -396,7 +410,9 @@ footer {
 }
 
 /* 작은 스마트폰 */
+
 @media (max-width: 420px) {
+
   .app {
     padding: 8px;
   }
@@ -419,8 +435,8 @@ footer {
   }
 
   #game {
-    height: min(55svh, 500px);
-    min-height: 350px;
+    height: 55svh;
+    min-height: 340px;
   }
 
   .mobile-bottom {
@@ -463,9 +479,11 @@ footer {
 }
 
 /* 모바일 가로 화면 */
+
 @media (orientation: landscape) and (max-width: 900px) {
+
   #game {
-    height: min(68vh, 520px);
+    height: 68vh;
     min-height: 280px;
   }
 }
