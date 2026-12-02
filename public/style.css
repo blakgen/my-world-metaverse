@@ -1,103 +1,285 @@
-* { box-sizing: border-box; }
-:root { color-scheme: dark; font-family: Inter, "Noto Sans KR", system-ui, sans-serif; }
-body { margin: 0; background: #0b1220; color: #e8eef9; }
-.app { max-width: 1200px; margin: 0 auto; padding: 20px; }
-.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
-.brand { font-weight: 900; font-size: 25px; letter-spacing: 1.5px; }
-.online-dot { display: inline-block; width: 8px; height: 8px; background: #68e6a6; border-radius: 50%; vertical-align: middle; }
-.subtitle { color: #96a6bf; font-size: 13px; margin-top: 4px; }
-.status { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #aab8cc; }
-#connectionDot { width: 8px; height: 8px; background: #f4bf4f; border-radius: 50%; }
-#connectionDot.connected { background: #68e6a6; }
-.world-wrap { position: relative; border: 1px solid #26364c; border-radius: 16px; overflow: hidden; background: #162b2c; box-shadow: 0 20px 60px #0004; }
-#game { width: 100%; min-height: 320px; }
-#game canvas { display: block; width: 100% !important; height: auto !important; }
-.help { position: absolute; left: 12px; bottom: 12px; background: #08111bd9; padding: 8px 11px; border-radius: 9px; font-size: 12px; color: #d4dfed; pointer-events: none; }
-.name-card { position: absolute; right: 12px; top: 12px; display: flex; align-items: center; gap: 6px; background: #08111be8; padding: 8px; border-radius: 10px; }
-.name-card label { font-size: 12px; color: #aab8cc; }
-input { min-width: 0; color: #eef4ff; background: #111d2d; border: 1px solid #30425a; border-radius: 8px; padding: 10px; outline: none; }
-input:focus { border-color: #69d5b1; }
-.name-card input { width: 100px; padding: 7px; }
-button { border: 0; border-radius: 8px; background: #62d7ad; color: #10221d; padding: 10px 13px; font-weight: 800; cursor: pointer; }
-button:hover { filter: brightness(1.08); }
-.name-card button { padding: 7px 9px; }
-.bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 14px; }
-.chat-panel, .guide { background: #111c2c; border: 1px solid #26364c; border-radius: 14px; padding: 14px; min-width: 0; }
-.panel-title { font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-#peopleCount { color: #90a2bb; font-size: 12px; font-weight: 500; }
-#messages { height: 145px; overflow-y: auto; background: #0c1523; border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.55; }
-.message { margin-bottom: 5px; overflow-wrap: anywhere; }
-.message strong { color: #7ce0bd; margin-right: 6px; }
-.system-message { color: #91a2bb; font-size: 12px; }
-#chatForm { display: flex; gap: 8px; margin-top: 9px; }
-#chatInput { flex: 1; width: 0; }
-.guide p { color: #b5c2d5; font-size: 14px; line-height: 1.6; }
-.guide .small { color: #7e91ab; font-size: 12px; }
-footer { color: #71839c; font-size: 12px; text-align: center; padding: 18px 0 4px; }
-@media (max-width: 720px) { .app { padding: 10px; } .bottom { grid-template-columns: 1fr; } .name-card { right: 7px; top: 7px; } .name-card label { display: none; } .name-card input { width: 80px; } .brand { font-size: 21px; } .help { font-size: 10px; } }
 
-/* 모바일 방향 조작 버튼 */
-#mobile-controls {
-    display: none;
-    position: fixed;
-    bottom: 25px;
-    left: 20px;
-    z-index: 9999;
-    touch-action: none;
-    user-select: none;
+* {
+  box-sizing: border-box;
 }
 
-.control-row {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 8px;
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Noto Sans KR", system-ui, sans-serif;
 }
 
-#mobile-controls button {
-    width: 58px;
-    height: 58px;
-    border: 1px solid #65d6b0;
-    border-radius: 14px;
-    background: rgba(25, 45, 65, 0.9);
-    color: white;
-    font-size: 23px;
-    font-weight: bold;
-    touch-action: none;
-    user-select: none;
+body {
+  margin: 0;
+  background: #0b1220;
+  color: #e8eef9;
 }
 
-#mobile-controls button:active {
-    background: #42bd98;
+.app {
+  width: min(100%, 1600px);
+  margin: 0 auto;
+  padding: 20px;
 }
 
-@media (pointer: coarse), (max-width: 700px) {
-    #mobile-controls {
-        display: block;
-    }
+/* 상단 헤더 */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
-/* 모바일 방향 조작 버튼 */
+.brand {
+  font-weight: 900;
+  font-size: 25px;
+  letter-spacing: 1.5px;
+}
+
+.online-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #68e6a6;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.subtitle {
+  color: #96a6bf;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: #aab8cc;
+}
+
+#connectionDot {
+  width: 8px;
+  height: 8px;
+  background: #f4bf4f;
+  border-radius: 50%;
+}
+
+#connectionDot.connected {
+  background: #68e6a6;
+}
+
+/* 메인 레이아웃 */
+
+.main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* 게임 화면 */
+
+.world-wrap {
+  position: relative;
+  min-width: 0;
+  align-self: start;
+  border: 1px solid #26364c;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #162b2c;
+  box-shadow: 0 20px 60px #0004;
+}
+
+#game {
+  width: 100%;
+  min-height: 320px;
+}
+
+#game canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.help {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: #08111bd9;
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: #d4dfed;
+  pointer-events: none;
+}
+
+/* 닉네임 */
+
+.name-card {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #08111be8;
+  padding: 8px;
+  border-radius: 10px;
+  z-index: 6;
+}
+
+.name-card label {
+  font-size: 12px;
+  color: #aab8cc;
+}
+
+input {
+  min-width: 0;
+  color: #eef4ff;
+  background: #111d2d;
+  border: 1px solid #30425a;
+  border-radius: 8px;
+  padding: 10px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #69d5b1;
+}
+
+.name-card input {
+  width: 100px;
+  padding: 7px;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  background: #62d7ad;
+  color: #10221d;
+  padding: 10px 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+.name-card button {
+  padding: 7px 9px;
+}
+
+/* 오른쪽 세로형 채팅 */
+
+.chat-panel {
+  min-width: 0;
+  min-height: 620px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #111c2c;
+  border: 1px solid #26364c;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.panel-title {
+  flex: 0 0 auto;
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+#peopleCount {
+  color: #90a2bb;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#messages {
+  flex: 1 1 auto;
+  min-height: 180px;
+  overflow-y: auto;
+  background: #0c1523;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+.message strong {
+  color: #7ce0bd;
+  margin-right: 6px;
+}
+
+.system-message {
+  color: #91a2bb;
+  font-size: 12px;
+}
+
+/* 채팅 입력 */
+
+#chatForm {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+#chatInput {
+  flex: 1;
+  width: 0;
+}
+
+/* 하단 */
+
+footer {
+  color: #71839c;
+  font-size: 12px;
+  text-align: center;
+  padding: 18px 0 4px;
+}
+
+/* 모바일 방향키 */
+
 #mobile-controls {
   display: none;
 }
 
-@media (max-width: 720px) {
+#mobile-controls button {
+  width: 55px;
+  height: 50px;
+  border-radius: 10px;
+  background: #62d7ad;
+  color: #10221d;
+  font-size: 20px;
+  border: none;
+  touch-action: none;
+  user-select: none;
+}
+
+@media (pointer: coarse), (max-width: 720px) {
   #mobile-controls {
     display: grid;
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
     grid-template-columns: repeat(3, 55px);
     grid-template-rows: repeat(2, 50px);
     gap: 8px;
-    justify-content: center;
-    margin: 12px auto;
-  }
-
-  #mobile-controls button {
-    font-size: 20px;
-    border-radius: 10px;
-    background: #62d7ad;
-    color: #10221d;
-    border: none;
+    z-index: 5;
     touch-action: none;
     user-select: none;
   }
@@ -120,5 +302,63 @@ footer { color: #71839c; font-size: 12px; text-align: center; padding: 18px 0 4p
   #mobile-controls button:nth-child(4) {
     grid-column: 3;
     grid-row: 2;
+  }
+
+  #mobile-controls button:active {
+    background: #42bd98;
+  }
+}
+
+/* 작은 화면 */
+
+@media (max-width: 900px) {
+  .app {
+    padding: 10px;
+  }
+
+  .main-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chat-panel {
+    height: 380px;
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+
+  .status {
+    font-size: 11px;
+  }
+
+  .name-card {
+    right: 7px;
+    top: 7px;
+  }
+
+  .name-card label {
+    display: none;
+  }
+
+  .name-card input {
+    width: 80px;
+  }
+
+  .help {
+    font-size: 10px;
+  }
+
+  .chat-panel {
+    height: 340px;
+    min-height: 340px;
+    padding: 11px;
   }
 }
