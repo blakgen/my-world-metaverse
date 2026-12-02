@@ -8,19 +8,23 @@
   font-family: Inter, "Noto Sans KR", system-ui, sans-serif;
 }
 
+html,
 body {
   margin: 0;
+  min-height: 100%;
   background: #0b1220;
   color: #e8eef9;
 }
 
+body {
+  min-height: 100svh;
+}
+
 .app {
-  width: min(100%, 1600px);
+  width: min(100%, 1500px);
   margin: 0 auto;
   padding: 20px;
 }
-
-/* 상단 헤더 */
 
 .topbar {
   display: flex;
@@ -57,6 +61,7 @@ body {
   align-items: center;
   font-size: 13px;
   color: #aab8cc;
+  white-space: nowrap;
 }
 
 #connectionDot {
@@ -70,8 +75,7 @@ body {
   background: #68e6a6;
 }
 
-/* 메인 레이아웃 */
-
+/* PC: 맵 왼쪽, 채팅 오른쪽 */
 .main-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 330px;
@@ -79,55 +83,40 @@ body {
   align-items: stretch;
 }
 
-/* 게임 화면 */
-
 .world-wrap {
   position: relative;
   min-width: 0;
+  overflow: hidden;
   align-self: start;
   border: 1px solid #26364c;
   border-radius: 16px;
-  overflow: hidden;
   background: #162b2c;
   box-shadow: 0 20px 60px #0004;
 }
 
 #game {
   width: 100%;
-  min-height: 320px;
+  height: min(72vh, 720px);
+  min-height: 420px;
 }
 
 #game canvas {
   display: block;
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
 }
-
-.help {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  background: #08111bd9;
-  padding: 8px 11px;
-  border-radius: 9px;
-  font-size: 12px;
-  color: #d4dfed;
-  pointer-events: none;
-}
-
-/* 닉네임 */
 
 .name-card {
   position: absolute;
+  z-index: 4;
   right: 12px;
   top: 12px;
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #08111be8;
   padding: 8px;
   border-radius: 10px;
-  z-index: 6;
+  background: #08111be8;
 }
 
 .name-card label {
@@ -172,7 +161,23 @@ button:hover {
   padding: 7px 9px;
 }
 
-/* 오른쪽 세로형 채팅 */
+.help {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #08111bd9;
+  color: #d4dfed;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* PC 채팅 패널 */
+.mobile-bottom {
+  min-width: 0;
+}
 
 .chat-panel {
   min-width: 0;
@@ -181,19 +186,19 @@ button:hover {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #111c2c;
+  padding: 14px;
   border: 1px solid #26364c;
   border-radius: 14px;
-  padding: 14px;
+  background: #111c2c;
 }
 
 .panel-title {
   flex: 0 0 auto;
-  font-weight: 800;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  font-weight: 800;
 }
 
 #peopleCount {
@@ -207,12 +212,12 @@ button:hover {
   flex: 1 1 auto;
   min-height: 180px;
   overflow-y: auto;
-  background: #0c1523;
-  border-radius: 10px;
+  overflow-wrap: anywhere;
   padding: 10px;
+  border-radius: 10px;
+  background: #0c1523;
   font-size: 13px;
   line-height: 1.55;
-  overflow-wrap: anywhere;
 }
 
 .message {
@@ -230,8 +235,6 @@ button:hover {
   font-size: 12px;
 }
 
-/* 채팅 입력 */
-
 #chatForm {
   display: flex;
   flex: 0 0 auto;
@@ -243,7 +246,9 @@ button:hover {
   width: 0;
 }
 
-/* 하단 */
+.control-panel {
+  display: none;
+}
 
 footer {
   color: #71839c;
@@ -252,65 +257,7 @@ footer {
   padding: 18px 0 4px;
 }
 
-/* 모바일 방향키 */
-
-#mobile-controls {
-  display: none;
-}
-
-#mobile-controls button {
-  width: 55px;
-  height: 50px;
-  border-radius: 10px;
-  background: #62d7ad;
-  color: #10221d;
-  font-size: 20px;
-  border: none;
-  touch-action: none;
-  user-select: none;
-}
-
-@media (pointer: coarse), (max-width: 720px) {
-  #mobile-controls {
-    display: grid;
-    position: absolute;
-    left: 14px;
-    bottom: 14px;
-    grid-template-columns: repeat(3, 55px);
-    grid-template-rows: repeat(2, 50px);
-    gap: 8px;
-    z-index: 5;
-    touch-action: none;
-    user-select: none;
-  }
-
-  #mobile-controls button:nth-child(1) {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  #mobile-controls button:nth-child(2) {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  #mobile-controls button:nth-child(3) {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  #mobile-controls button:nth-child(4) {
-    grid-column: 3;
-    grid-row: 2;
-  }
-
-  #mobile-controls button:active {
-    background: #42bd98;
-  }
-}
-
-/* 작은 화면 */
-
+/* 모바일 B 디자인 */
 @media (max-width: 900px) {
   .app {
     padding: 10px;
@@ -318,30 +265,118 @@ footer {
 
   .main-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* 맵을 세로로 길게 표시 */
+  #game {
+    height: min(62vh, 650px);
+    min-height: 390px;
+  }
+
+  /* 채팅과 조이스틱을 맵 아래에 나란히 배치 */
+  .mobile-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 148px;
+    gap: 10px;
+    align-items: stretch;
   }
 
   .chat-panel {
-    height: 380px;
-    min-height: 380px;
-  }
-}
-
-@media (max-width: 520px) {
-  .topbar {
-    align-items: flex-start;
+    height: 190px;
+    min-height: 190px;
+    padding: 10px;
+    gap: 8px;
   }
 
-  .brand {
-    font-size: 21px;
+  #messages {
+    min-height: 0;
+    padding: 8px;
+    font-size: 12px;
   }
 
-  .status {
-    font-size: 11px;
+  #chatForm {
+    gap: 6px;
+  }
+
+  #chatInput {
+    padding: 9px;
+    font-size: 13px;
+  }
+
+  #chatForm button {
+    padding: 8px 10px;
+  }
+
+  /* 아날로그 조이스틱 */
+  .control-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 190px;
+    padding: 10px 6px;
+    border: 1px solid #26364c;
+    border-radius: 14px;
+    background: #111c2c;
+  }
+
+  .control-title {
+    margin-bottom: 7px;
+    color: #dce8f6;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  #joystick-base {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    flex: 0 0 124px;
+    border: 2px solid #456078;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #243b4d 0%,
+      #17293b 72%
+    );
+    box-shadow:
+      inset 0 2px 12px #0006,
+      0 5px 16px #0003;
+    touch-action: none;
+    user-select: none;
+  }
+
+  #joystick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 54px;
+    height: 54px;
+    transform: translate(-50%, -50%);
+    border: 2px solid #a5f1d7;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #70e4bb, #32ae8b);
+    box-shadow: 0 3px 12px #0005;
+    pointer-events: none;
+  }
+
+  .control-hint {
+    margin-top: 6px;
+    color: #8194ac;
+    font-size: 10px;
+    text-align: center;
+  }
+
+  .help {
+    display: none;
   }
 
   .name-card {
-    right: 7px;
-    top: 7px;
+    top: 8px;
+    right: 8px;
+    padding: 6px;
   }
 
   .name-card label {
@@ -349,115 +384,88 @@ footer {
   }
 
   .name-card input {
-    width: 80px;
+    width: 82px;
+    padding: 7px;
+    font-size: 12px;
   }
 
-  .help {
+  .name-card button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+}
+
+/* 작은 스마트폰 */
+@media (max-width: 420px) {
+  .app {
+    padding: 8px;
+  }
+
+  .topbar {
+    margin-bottom: 9px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .subtitle {
+    font-size: 11px;
+  }
+
+  .status {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  #game {
+    height: min(55svh, 500px);
+    min-height: 350px;
+  }
+
+  .mobile-bottom {
+    grid-template-columns: minmax(0, 1fr) 132px;
+    gap: 7px;
+  }
+
+  .chat-panel {
+    height: 180px;
+    min-height: 180px;
+    padding: 8px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+  }
+
+  #peopleCount {
     font-size: 10px;
   }
 
-  .chat-panel {
-    height: 340px;
-    min-height: 340px;
-    padding: 11px;
-  }
-}
-
-/* =================================
-   모바일 아날로그 조이스틱
-================================= */
-
-@media (max-width: 720px) {
-
-  .main-layout {
-    grid-template-columns: minmax(0, 1fr) 116px !important;
-    gap: 6px;
-  }
-
-  #mobile-controls {
-    display: flex !important;
-    position: relative !important;
-    grid-column: 2;
-    width: 116px;
-    height: 100%;
-    min-height: 180px;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
   #joystick-base {
-    position: relative;
-    width: 108px;
-    height: 108px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #26394dcc;
-    border: 2px solid #70869a;
-    box-shadow: 0 4px 12px #0005;
-    touch-action: none;
-  }
-
-  #joystick-base::after {
-    content: "";
-    position: absolute;
-    inset: 12px;
-    border: 1px dashed #a8bacb66;
-    border-radius: 50%;
-    pointer-events: none;
+    width: 112px;
+    height: 112px;
+    flex-basis: 112px;
   }
 
   #joystick-knob {
-    position: absolute;
     width: 50px;
     height: 50px;
-    left: 50%;
-    top: 50%;
-    margin-left: -25px;
-    margin-top: -25px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #83efd0, #43bd9b);
-    border: 3px solid #d1fff0;
-    box-shadow: 0 3px 9px #0006;
-    transform: translate(0px, 0px);
-    pointer-events: none;
   }
 
-  #joystick-base:active #joystick-knob {
-    filter: brightness(1.08);
+  .control-panel {
+    min-height: 180px;
   }
 
-  /* 채팅이 열려도 조이스틱 영역 확보 */
-  .chat-panel {
-    right: 123px !important;
+  footer {
+    padding-top: 10px;
   }
 }
 
-@media (max-width: 380px) {
-  .main-layout {
-    grid-template-columns: minmax(0, 1fr) 100px !important;
-  }
-
-  #mobile-controls {
-    width: 100px;
-  }
-
-  #joystick-base {
-    width: 94px;
-    height: 94px;
-  }
-
-  #joystick-knob {
-    width: 44px;
-    height: 44px;
-    margin-left: -22px;
-    margin-top: -22px;
-  }
-
-  .chat-panel {
-    right: 106px !important;
+/* 모바일 가로 화면 */
+@media (orientation: landscape) and (max-width: 900px) {
+  #game {
+    height: min(68vh, 520px);
+    min-height: 280px;
   }
 }
