@@ -3,7 +3,8 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
   <title>MY WORLD · 온라인 2D 월드</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/socket.io/socket.io.js"></script>
@@ -23,59 +24,55 @@
     </header>
 
     <section class="main-layout">
-
-      <!-- 게임 월드 -->
       <section class="world-wrap">
         <div id="game"></div>
 
-        <div class="help">
-          이동: WASD / 방향키 · 채팅: 오른쪽 입력창
+        <div class="name-card">
+          <label for="playerName">내 이름</label>
+          <input id="playerName" maxlength="16" value="탐험가" autocomplete="off">
+          <button id="saveName" type="button">변경</button>
         </div>
 
-        <div id="mobile-controls">
+        <div class="help">PC: WASD / 방향키 · 모바일: 조이스틱</div>
+      </section>
+
+      <section class="mobile-bottom">
+        <aside class="chat-panel">
+          <div class="panel-title">
+            💬 월드 채팅
+            <span id="peopleCount">접속자 0명</span>
+          </div>
+
+          <div id="messages" aria-live="polite">
+            <div class="system-message">
+              MY WORLD에 접속했습니다. 다른 사람과 대화해 보세요.
+            </div>
+          </div>
+
+          <form id="chatForm">
+            <input
+              id="chatInput"
+              maxlength="180"
+              placeholder="메시지를 입력하고 Enter…"
+              autocomplete="off"
+            >
+            <button type="submit">전송</button>
+          </form>
+        </aside>
+
+        <aside class="control-panel" aria-label="캐릭터 이동 조이스틱">
+          <div class="control-title">이동</div>
+
           <div id="joystick-base">
             <div id="joystick-knob"></div>
           </div>
-        </div>
 
-        <div class="name-card">
-          <label for="playerName">내 이름</label>
-          <input id="playerName" maxlength="16"
-                 value="탐험가" autocomplete="off">
-          <button id="saveName">변경</button>
-        </div>
+          <div class="control-hint">원하는 방향으로 드래그</div>
+        </aside>
       </section>
-
-      <!-- 오른쪽 세로형 채팅 -->
-      <aside class="chat-panel">
-        <div class="panel-title">
-          💬 월드 채팅
-          <span id="peopleCount">접속자 0명</span>
-        </div>
-
-        <div id="messages" aria-live="polite">
-          <div class="system-message">
-            MY WORLD에 오신 것을 환영합니다.
-            다른 사람이 접속하면 함께 대화할 수 있어요.
-          </div>
-        </div>
-
-        <form id="chatForm">
-          <input
-            id="chatInput"
-            maxlength="180"
-            placeholder="메시지를 입력하고 Enter…"
-            autocomplete="off"
-          >
-          <button type="submit">전송</button>
-        </form>
-      </aside>
-
     </section>
 
-    <footer>
-      MY WORLD · 웹 브라우저에서 플레이
-    </footer>
+    <footer>MY WORLD · 웹 브라우저에서 플레이</footer>
   </main>
 
   <script src="/client.js"></script>
