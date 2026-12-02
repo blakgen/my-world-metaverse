@@ -469,7 +469,7 @@ drawWorld() {
 // 중앙 크리스마스 트리
 // =====================================
 
-this.add.image(900, 639, "christmas-tree")
+this.add.image(900, 500, "christmas-tree")
     .setDisplaySize(1008, 922)
     .setDepth(836);
 
