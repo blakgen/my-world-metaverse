@@ -1,488 +1,692 @@
-* {
-  box-sizing: border-box;
+const touchMove = {
+    x: 0,
+    y: 0
+};
+
+const joystickBase = document.getElementById("joystick-base");
+const joystickKnob = document.getElementById("joystick-knob");
+
+if (joystickBase && joystickKnob) {
+
+    let activePointer = null;
+
+    function resetJoystick() {
+        touchMove.x = 0;
+        touchMove.y = 0;
+
+        joystickKnob.style.transform =
+            "translate(-50%, -50%)";
+
+        activePointer = null;
+    }
+
+    function moveJoystick(event) {
+
+        if (activePointer !== event.pointerId) return;
+
+        const rect = joystickBase.getBoundingClientRect();
+
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        let dx = event.clientX - centerX;
+        let dy = event.clientY - centerY;
+
+        const maxDistance = rect.width * 0.32;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance > maxDistance) {
+            dx = dx / distance * maxDistance;
+            dy = dy / distance * maxDistance;
+        }
+
+        const normalizedX = dx / maxDistance;
+        const normalizedY = dy / maxDistance;
+
+        const deadZone = 0.12;
+
+        touchMove.x = Math.abs(normalizedX) < deadZone
+            ? 0
+            : normalizedX;
+
+        touchMove.y = Math.abs(normalizedY) < deadZone
+            ? 0
+            : normalizedY;
+
+        // 조이스틱 손잡이가 중심에서 벗어나지 않도록 수정
+        joystickKnob.style.transform =
+            `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    }
+
+    joystickBase.addEventListener("pointerdown", event => {
+
+        if (activePointer !== null) return;
+
+        event.preventDefault();
+
+        activePointer = event.pointerId;
+
+        joystickBase.setPointerCapture(event.pointerId);
+
+        moveJoystick(event);
+    });
+
+    joystickBase.addEventListener("pointermove", moveJoystick);
+
+    joystickBase.addEventListener("pointerup", event => {
+
+        if (activePointer !== event.pointerId) return;
+
+        resetJoystick();
+    });
+
+    joystickBase.addEventListener("pointercancel", resetJoystick);
+    joystickBase.addEventListener("lostpointercapture", resetJoystick);
 }
 
-:root {
-  color-scheme: dark;
-  font-family: Inter, "Noto Sans KR", system-ui, sans-serif;
+
+/* =========================================
+   서버 연결
+========================================= */
+
+const socket = io();
+
+const connectionDot = document.getElementById("connectionDot");
+const connectionText = document.getElementById("connectionText");
+const peopleCount = document.getElementById("peopleCount");
+const messages = document.getElementById("messages");
+const nameInput = document.getElementById("playerName");
+const chatInput = document.getElementById("chatInput");
+
+let selfId = null;
+
+let world = {
+    width: 1800,
+    height: 1200
+};
+
+let gameScene = null;
+
+const sprites = new Map();
+const playerData = new Map();
+
+let lastSent = 0;
+
+
+/* =========================================
+   채팅
+========================================= */
+
+function addMessage(name, text, system = false) {
+
+    const div = document.createElement("div");
+
+    div.className = system ? "system-message" : "message";
+
+    if (system) {
+
+        div.textContent = text;
+
+    } else {
+
+        const strong = document.createElement("strong");
+        strong.textContent = name;
+
+        const span = document.createElement("span");
+        span.textContent = text;
+
+        div.append(strong, span);
+    }
+
+    messages.appendChild(div);
+
+    while (messages.children.length > 80) {
+        messages.removeChild(messages.firstChild);
+    }
+
+    messages.scrollTop = messages.scrollHeight;
 }
 
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-  background: #0b1220;
-  color: #e8eef9;
+
+/* =========================================
+   접속자 관리
+========================================= */
+
+function updatePeopleCount() {
+    peopleCount.textContent = `접속자 ${playerData.size}명`;
 }
 
-body {
-  min-height: 100svh;
+function createPlayer(p) {
+
+    playerData.set(p.id, p);
+
+    if (gameScene) {
+        gameScene.addPlayer(p);
+    }
+
+    updatePeopleCount();
 }
 
-.app {
-  width: min(100%, 1500px);
-  margin: 0 auto;
-  padding: 20px;
+function removePlayer(id) {
+
+    playerData.delete(id);
+
+    if (gameScene) {
+        gameScene.removePlayer(id);
+    }
+
+    updatePeopleCount();
 }
 
-/* 상단 */
 
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+/* =========================================
+   소켓 이벤트
+========================================= */
+
+socket.on("connect", () => {
+
+    connectionDot.classList.add("connected");
+    connectionText.textContent = "서버 연결됨";
+});
+
+socket.on("disconnect", () => {
+
+    connectionDot.classList.remove("connected");
+    connectionText.textContent = "연결 끊김 · 재연결 중";
+});
+
+socket.on("welcome", (data) => {
+
+    selfId = data.selfId;
+
+    world = data.world || world;
+
+    (data.players || []).forEach(createPlayer);
+
+    addMessage("시스템", "월드에 접속했습니다.", true);
+});
+
+socket.on("playerJoined", (p) => {
+
+    createPlayer(p);
+
+    if (p.id !== selfId) {
+
+        addMessage(
+            "시스템",
+            `${p.name}님이 접속했습니다.`,
+            true
+        );
+    }
+});
+
+socket.on("playerUpdated", (p) => {
+
+    playerData.set(p.id, p);
+
+    if (gameScene) {
+        gameScene.updatePlayer(p);
+    }
+});
+
+socket.on("playerMoved", (p) => {
+
+    const old = playerData.get(p.id);
+
+    if (!old) return;
+
+    old.x = p.x;
+    old.y = p.y;
+
+    playerData.set(p.id, old);
+
+    if (gameScene) {
+        gameScene.movePlayer(p.id, p.x, p.y);
+    }
+});
+
+socket.on("playerLeft", (id) => {
+
+    const p = playerData.get(id);
+
+    removePlayer(id);
+
+    if (p && id !== selfId) {
+
+        addMessage(
+            "시스템",
+            `${p.name}님이 나갔습니다.`,
+            true
+        );
+    }
+});
+
+socket.on("chat", (m) => {
+
+    addMessage(m.name, m.text);
+});
+
+
+/* =========================================
+   닉네임 변경
+========================================= */
+
+document.getElementById("saveName").addEventListener("click", () => {
+
+    const name = nameInput.value.trim();
+
+    if (!name) return;
+
+    socket.emit("setName", name);
+
+    nameInput.blur();
+});
+
+nameInput.addEventListener("keydown", e => {
+
+    if (e.key === "Enter") {
+        document.getElementById("saveName").click();
+    }
+});
+
+
+/* =========================================
+   채팅 전송
+========================================= */
+
+document.getElementById("chatForm").addEventListener("submit", (e) => {
+
+    e.preventDefault();
+
+    const text = chatInput.value.trim();
+
+    if (!text) return;
+
+    socket.emit("chat", text);
+
+    chatInput.value = "";
+    chatInput.focus();
+});
+
+
+/* =========================================
+   게임 씬
+========================================= */
+
+class WorldScene extends Phaser.Scene {
+
+    constructor() {
+        super("World");
+    }
+
+    preload() {
+
+        // Express의 public 폴더에 있는 맵 이미지를 불러옵니다.
+        this.load.image("christmasMap", "/christmas_village_1800x1200.png");
+
+        this.load.on("loaderror", (file) => {
+            console.error("크리스마스 맵 이미지 로드 실패:", file.src);
+        });
+    }
+
+
+    create() {
+
+        gameScene = this;
+
+        this.sprites = new Map();
+
+        this.cameras.main.setBounds(
+            0,
+            0,
+            world.width,
+            world.height
+        );
+
+        this.physics.world.setBounds(
+            0,
+            0,
+            world.width,
+            world.height
+        );
+
+        this.drawWorld();
+
+        // 키보드 입력
+        this.keys = this.input.keyboard.addKeys(
+            "W,A,S,D,UP,DOWN,LEFT,RIGHT",
+            false
+        );
+
+        this.cursors = this.input.keyboard.createCursorKeys();
+
+        // 기존 접속자 표시
+        playerData.forEach(p => this.addPlayer(p));
+
+        // 화면 비율에 맞춰 카메라 배율 조정
+        this.adjustCamera();
+
+        this.scale.on("resize", () => {
+            this.adjustCamera();
+        });
+    }
+
+
+    /* =====================================
+       카메라 크기 조정
+    ===================================== */
+
+    adjustCamera() {
+
+        const width = this.scale.width;
+        const height = this.scale.height;
+
+        if (!width || !height) return;
+
+        /*
+          가로보다 세로 화면에서
+          세로 방향의 월드가 더 많이 보이도록 설정.
+        */
+
+        const zoomByWidth = width / 850;
+        const zoomByHeight = height / 550;
+
+        const zoom = Math.min(
+            1,
+            zoomByWidth,
+            zoomByHeight
+        );
+
+        this.cameras.main.setZoom(zoom);
+    }
+
+
+    /* =====================================
+       월드 생성
+    ===================================== */
+
+    drawWorld() {
+
+        // 원본 월드 크기(1800 x 1200)에 맞춰 크리스마스 맵을 표시합니다.
+        if (this.textures.exists("christmasMap")) {
+            this.add.image(0, 0, "christmasMap")
+                .setOrigin(0, 0)
+                .setDisplaySize(world.width, world.height)
+                .setDepth(-1000);
+        } else {
+            // 이미지가 로드되지 않았을 때 게임이 빈 화면이 되지 않도록 기본 배경을 표시합니다.
+            const g = this.add.graphics();
+            g.fillStyle(0x83c879, 1);
+            g.fillRect(0, 0, world.width, world.height);
+            g.lineStyle(12, 0x477f4d, 1);
+            g.strokeRect(0, 0, world.width, world.height);
+        }
+
+        // 월드 경계는 기존 서버 크기와 동일하게 유지합니다.
+        const border = this.add.graphics();
+        border.lineStyle(4, 0xffffff, 0.35);
+        border.strokeRect(2, 2, world.width - 4, world.height - 4);
+    }
+
+
+    /* =====================================
+       플레이어 생성
+    ===================================== */
+
+    addPlayer(p) {
+
+        if (this.sprites.has(p.id)) {
+            return;
+        }
+
+        const color = p.id === selfId
+            ? 0x5e79ff
+            : (p.color || 0xffbb66);
+
+        const container = this.add.container(p.x, p.y);
+
+        const shadow = this.add.ellipse(
+            0,
+            15,
+            32,
+            12,
+            0x25462d,
+            0.35
+        );
+
+        const body = this.add.circle(
+            0,
+            0,
+            15,
+            color
+        ).setStrokeStyle(3, 0xffffff, 0.95);
+
+        const face = this.add.circle(
+            0,
+            -3,
+            5,
+            0xffe4c5
+        );
+
+        const label = this.add.text(
+            0,
+            -34,
+            p.name || "탐험가",
+            {
+                fontFamily: "sans-serif",
+                fontSize: "13px",
+                color: "#ffffff",
+                stroke: "#25452f",
+                strokeThickness: 4,
+                fontStyle: "bold"
+            }
+        ).setOrigin(0.5);
+
+        container.add([
+            shadow,
+            body,
+            face,
+            label
+        ]);
+
+        container.setDepth(p.y);
+
+        this.sprites.set(p.id, {
+            container,
+            label
+        });
+
+        if (p.id === selfId) {
+
+            this.cameras.main.startFollow(
+                container,
+                true,
+                0.12,
+                0.12
+            );
+        }
+    }
+
+
+    /* =====================================
+       플레이어 이름 갱신
+    ===================================== */
+
+    updatePlayer(p) {
+
+        const s = this.sprites.get(p.id);
+
+        if (s) {
+            s.label.setText(p.name || "탐험가");
+        }
+    }
+
+
+    /* =====================================
+       플레이어 이동
+    ===================================== */
+
+    movePlayer(id, x, y) {
+
+        const s = this.sprites.get(id);
+
+        if (s) {
+
+            s.container.setPosition(x, y);
+            s.container.setDepth(y);
+        }
+    }
+
+
+    /* =====================================
+       플레이어 제거
+    ===================================== */
+
+    removePlayer(id) {
+
+        const s = this.sprites.get(id);
+
+        if (s) {
+
+            s.container.destroy();
+            this.sprites.delete(id);
+        }
+    }
+
+
+    /* =====================================
+       이동 처리
+    ===================================== */
+
+    update(time) {
+
+        if (!selfId) return;
+
+        const me = playerData.get(selfId);
+
+        if (!me) return;
+
+        let dx = 0;
+        let dy = 0;
+
+        // 입력창에 커서가 있으면 키보드 이동 중단
+        const active = document.activeElement;
+
+        const isTyping =
+            active &&
+            (
+                active.tagName === "INPUT" ||
+                active.tagName === "TEXTAREA" ||
+                active.isContentEditable
+            );
+
+        // PC 키보드 조작
+        if (!isTyping) {
+
+            if (
+                this.keys.A.isDown ||
+                this.cursors.left.isDown
+            ) {
+                dx -= 1;
+            }
+
+            if (
+                this.keys.D.isDown ||
+                this.cursors.right.isDown
+            ) {
+                dx += 1;
+            }
+
+            if (
+                this.keys.W.isDown ||
+                this.cursors.up.isDown
+            ) {
+                dy -= 1;
+            }
+
+            if (
+                this.keys.S.isDown ||
+                this.cursors.down.isDown
+            ) {
+                dy += 1;
+            }
+        }
+
+        // 모바일 조이스틱
+        dx += touchMove.x;
+        dy += touchMove.y;
+
+        // 이동
+        if (dx || dy) {
+
+            const len = Math.hypot(dx, dy) || 1;
+
+            const delta = this.game.loop.delta / 1000;
+
+            me.x = Phaser.Math.Clamp(
+                me.x + (dx / len) * 220 * delta,
+                24,
+                world.width - 24
+            );
+
+            me.y = Phaser.Math.Clamp(
+                me.y + (dy / len) * 220 * delta,
+                24,
+                world.height - 24
+            );
+
+            this.movePlayer(
+                selfId,
+                me.x,
+                me.y
+            );
+
+            // 서버에 위치 전송
+            if (time - lastSent > 45) {
+
+                socket.emit("move", {
+                    x: me.x,
+                    y: me.y
+                });
+
+                lastSent = time;
+            }
+        }
+    }
 }
 
-.brand {
-  font-weight: 900;
-  font-size: 25px;
-  letter-spacing: 1.5px;
-}
 
-.online-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: #68e6a6;
-  border-radius: 50%;
-  vertical-align: middle;
-}
+/* =========================================
+   Phaser 게임 실행
+========================================= */
 
-.subtitle {
-  color: #96a6bf;
-  font-size: 13px;
-  margin-top: 4px;
-}
+new Phaser.Game({
 
-.status {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 13px;
-  color: #aab8cc;
-  white-space: nowrap;
-}
+    type: Phaser.AUTO,
 
-#connectionDot {
-  width: 8px;
-  height: 8px;
-  background: #f4bf4f;
-  border-radius: 50%;
-}
+    parent: "game",
 
-#connectionDot.connected {
-  background: #68e6a6;
-}
+    width: 1100,
+    height: 620,
 
-/* PC 레이아웃 */
+    backgroundColor: "#83c879",
 
-.main-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 14px;
-  align-items: stretch;
-}
+    physics: {
+        default: "arcade",
 
-.world-wrap {
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  align-self: start;
-  border: 1px solid #26364c;
-  border-radius: 16px;
-  background: #162b2c;
-  box-shadow: 0 20px 60px #0004;
-}
+        arcade: {
+            debug: false
+        }
+    },
 
-#game {
-  width: 100%;
-  height: min(72vh, 720px);
-  min-height: 420px;
-  overflow: hidden;
-}
+    scale: {
+        /*
+          FIT 대신 RESIZE 사용.
+          실제 맵 영역 크기에 맞춰 게임 화면을 조절.
+        */
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH
+    },
 
-#game canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* 닉네임 */
-
-.name-card {
-  position: absolute;
-  z-index: 4;
-  right: 12px;
-  top: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 10px;
-  background: #08111be8;
-}
-
-.name-card label {
-  font-size: 12px;
-  color: #aab8cc;
-}
-
-input {
-  min-width: 0;
-  color: #eef4ff;
-  background: #111d2d;
-  border: 1px solid #30425a;
-  border-radius: 8px;
-  padding: 10px;
-  outline: none;
-}
-
-input:focus {
-  border-color: #69d5b1;
-}
-
-.name-card input {
-  width: 100px;
-  padding: 7px;
-}
-
-button {
-  border: 0;
-  border-radius: 8px;
-  background: #62d7ad;
-  color: #10221d;
-  padding: 10px 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-button:hover {
-  filter: brightness(1.08);
-}
-
-.name-card button {
-  padding: 7px 9px;
-}
-
-.help {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 3;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: #08111bd9;
-  color: #d4dfed;
-  font-size: 11px;
-  pointer-events: none;
-}
-
-/* PC 채팅 */
-
-.mobile-bottom {
-  min-width: 0;
-}
-
-.chat-panel {
-  min-width: 0;
-  min-height: 620px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #26364c;
-  border-radius: 14px;
-  background: #111c2c;
-}
-
-.panel-title {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-weight: 800;
-}
-
-#peopleCount {
-  color: #90a2bb;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-#messages {
-  flex: 1 1 auto;
-  min-height: 180px;
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-  padding: 10px;
-  border-radius: 10px;
-  background: #0c1523;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.message {
-  margin-bottom: 5px;
-  overflow-wrap: anywhere;
-}
-
-.message strong {
-  color: #7ce0bd;
-  margin-right: 6px;
-}
-
-.system-message {
-  color: #91a2bb;
-  font-size: 12px;
-}
-
-#chatForm {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 8px;
-}
-
-#chatInput {
-  flex: 1;
-  width: 0;
-}
-
-.control-panel {
-  display: none;
-}
-
-footer {
-  color: #71839c;
-  font-size: 12px;
-  text-align: center;
-  padding: 18px 0 4px;
-}
-
-/* 모바일 B 디자인 */
-
-@media (max-width: 900px) {
-
-  .app {
-    width: 100%;
-    padding: 10px;
-  }
-
-  .main-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  /* 맵을 세로로 길게 */
-
-  #game {
-    height: 58svh;
-    min-height: 360px;
-    max-height: 650px;
-  }
-
-  /* 채팅 + 조이스틱 */
-
-  .mobile-bottom {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 148px;
-    gap: 10px;
-    align-items: stretch;
-  }
-
-  .chat-panel {
-    height: 190px;
-    min-height: 190px;
-    padding: 10px;
-    gap: 8px;
-  }
-
-  #messages {
-    min-height: 0;
-    padding: 8px;
-    font-size: 12px;
-  }
-
-  #chatForm {
-    gap: 6px;
-  }
-
-  #chatInput {
-    padding: 9px;
-    font-size: 13px;
-  }
-
-  #chatForm button {
-    padding: 8px 10px;
-  }
-
-  /* 조이스틱 */
-
-  .control-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    min-height: 190px;
-    padding: 10px 6px;
-    border: 1px solid #26364c;
-    border-radius: 14px;
-    background: #111c2c;
-  }
-
-  .control-title {
-    margin-bottom: 7px;
-    color: #dce8f6;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  #joystick-base {
-    position: relative;
-    width: 124px;
-    height: 124px;
-    flex: 0 0 124px;
-    border: 2px solid #456078;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      #243b4d 0%,
-      #17293b 72%
-    );
-    box-shadow:
-      inset 0 2px 12px #0006,
-      0 5px 16px #0003;
-    touch-action: none;
-    user-select: none;
-  }
-
-  #joystick-knob {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 54px;
-    height: 54px;
-    transform: translate(-50%, -50%);
-    border: 2px solid #a5f1d7;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #70e4bb, #32ae8b);
-    box-shadow: 0 3px 12px #0005;
-    pointer-events: none;
-  }
-
-  .control-hint {
-    margin-top: 6px;
-    color: #8194ac;
-    font-size: 10px;
-    text-align: center;
-  }
-
-  .help {
-    display: none;
-  }
-
-  .name-card {
-    top: 8px;
-    right: 8px;
-    padding: 6px;
-  }
-
-  .name-card label {
-    display: none;
-  }
-
-  .name-card input {
-    width: 82px;
-    padding: 7px;
-    font-size: 12px;
-  }
-
-  .name-card button {
-    padding: 7px 8px;
-    font-size: 12px;
-  }
-}
-
-/* 작은 스마트폰 */
-
-@media (max-width: 420px) {
-
-  .app {
-    padding: 8px;
-  }
-
-  .topbar {
-    margin-bottom: 9px;
-  }
-
-  .brand {
-    font-size: 20px;
-  }
-
-  .subtitle {
-    font-size: 11px;
-  }
-
-  .status {
-    font-size: 10px;
-    gap: 5px;
-  }
-
-  #game {
-    height: 55svh;
-    min-height: 340px;
-  }
-
-  .mobile-bottom {
-    grid-template-columns: minmax(0, 1fr) 132px;
-    gap: 7px;
-  }
-
-  .chat-panel {
-    height: 180px;
-    min-height: 180px;
-    padding: 8px;
-  }
-
-  .panel-title {
-    font-size: 13px;
-  }
-
-  #peopleCount {
-    font-size: 10px;
-  }
-
-  #joystick-base {
-    width: 112px;
-    height: 112px;
-    flex-basis: 112px;
-  }
-
-  #joystick-knob {
-    width: 50px;
-    height: 50px;
-  }
-
-  .control-panel {
-    min-height: 180px;
-  }
-
-  footer {
-    padding-top: 10px;
-  }
-}
-
-/* 모바일 가로 화면 */
-
-@media (orientation: landscape) and (max-width: 900px) {
-
-  #game {
-    height: 68vh;
-    min-height: 280px;
-  }
-}
+    scene: [WorldScene]
+});
