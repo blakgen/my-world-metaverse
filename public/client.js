@@ -470,7 +470,7 @@ drawWorld() {
 // =====================================
 
 this.add.image(900, 639, "christmas-tree")
-    .setDisplaySize(430, 393)
+    .setDisplaySize(1008, 922)
     .setDepth(836);
 
 
