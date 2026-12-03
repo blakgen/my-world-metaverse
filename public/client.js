@@ -339,8 +339,13 @@ preload() {
     this.load.image("plaza-tile", "assets/tiles/plaza.png");
     this.load.image("snow-footprints", "assets/tiles/snow-footprints.png");
    this.load.image(
-    "christmas-tree",
-    "assets/objects/christmas-tree.png"
+    "christmas-tree-back",
+    "assets/objects/christmas-tree-back.png"
+);
+
+this.load.image(
+    "christmas-tree-front",
+    "assets/objects/christmas-tree-front.png"
 );
 }
 
@@ -469,9 +474,23 @@ drawWorld() {
 // 중앙 크리스마스 트리
 // =====================================
 
-this.add.image(900, 500, "christmas-tree")
+
+// =====================================
+// 크리스마스 트리 - 뒷 레이어
+// =====================================
+
+this.add.image(900, 580, "christmas-tree-back")
     .setDisplaySize(1008, 922)
-    .setDepth(836);
+    .setDepth(810);
+
+// =====================================
+// 크리스마스 광장 - 앞 레이어
+// =====================================
+
+this.add.image(900, 580, "christmas-tree-front")
+    .setDisplaySize(1008, 922)
+    .setDepth(887);
+
 
 
     // 맵 테두리
