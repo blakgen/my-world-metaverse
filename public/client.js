@@ -338,9 +338,16 @@ preload() {
     this.load.image("road-t-junction", "assets/tiles/road-t-junction.png");
     this.load.image("plaza-tile", "assets/tiles/plaza.png");
     this.load.image("snow-footprints", "assets/tiles/snow-footprints.png");
-   this.load.image(
-    "christmas-tree-back",
-    "assets/objects/christmas-tree-back.png"
+   // 크리스마스 트리
+this.load.image(
+    "christmas-tree",
+    "assets/objects/christmas-tree.png"
+);
+
+// 크리스마스 발판
+this.load.image(
+    "christmas-platform",
+    "assets/objects/christmas-platform.png"
 );
 
 this.load.image(
@@ -470,26 +477,23 @@ drawWorld() {
         .setDisplaySize(432, 432)
         .setDepth(-89);
    
-// =====================================
-// 중앙 크리스마스 트리
-// =====================================
 
+/* =====================================
+   CHRISTMAS CENTRAL PLAZA
+===================================== */
 
-// =====================================
-// 크리스마스 트리 - 뒷 레이어
-// =====================================
+// 1. 원형 발판
+this.add.image(900, 760, "christmas-platform")
+    .setDisplaySize(1008, 372)
+    .setDepth(-89);
 
-this.add.image(900, 580, "christmas-tree-back")
-    .setDisplaySize(1008, 922)
-    .setDepth(810);
+// 2. 크리스마스 트리
+const treeY = 855;
 
-// =====================================
-// 크리스마스 광장 - 앞 레이어
-// =====================================
-
-this.add.image(900, 580, "christmas-tree-front")
-    .setDisplaySize(1008, 922)
-    .setDepth(887);
+this.add.image(900, treeY, "christmas-tree")
+    .setOrigin(0.5, 1)
+    .setDisplaySize(720, 870)
+    .setDepth(treeY);
 
 
 
