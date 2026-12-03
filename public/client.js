@@ -542,7 +542,7 @@ this.add.image(900, treeY, "christmas-tree")
         const label = this.add.text(
             0,
             -34,
-            p.name || "탐험가",
+            p.name || "유저",
             {
                 fontFamily: "sans-serif",
                 fontSize: "13px",
@@ -557,9 +557,12 @@ this.add.image(900, treeY, "christmas-tree")
             shadow,
             body,
             face,
-            label
         ]);
 
+        // 닉네임을 독립적으로 표시
+        label.setPosition(p.x, p.y - 34);
+        label.setDepth(99999);
+       
         container.setDepth(p.y);
 
         this.sprites.set(p.id, {
@@ -605,6 +608,9 @@ this.add.image(900, treeY, "christmas-tree")
 
             s.container.setPosition(x, y);
             s.container.setDepth(y);
+           // 닉네임도 캐릭터를 따라 이동
+           s.label.setPosition(x, y - 34);
+           s.label.setDepth(99999);
         }
     }
 
@@ -612,13 +618,13 @@ this.add.image(900, treeY, "christmas-tree")
     /* =====================================
        플레이어 제거
     ===================================== */
-
+   
     removePlayer(id) {
 
         const s = this.sprites.get(id);
 
         if (s) {
-
+            s.label.destroy();
             s.container.destroy();
             this.sprites.delete(id);
         }
