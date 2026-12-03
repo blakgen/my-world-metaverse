@@ -413,7 +413,7 @@ this.load.image(
                 max: 1.2
             },
             alpha: {
-                min: 0.75,
+                min: 5.5,
                 max: 1
             },
             frequency: 65,
