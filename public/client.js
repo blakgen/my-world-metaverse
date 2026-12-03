@@ -488,7 +488,7 @@ this.add.image(900, 760, "christmas-platform")
     .setDepth(-89);
 
 // 2. 크리스마스 트리
-const treeY = 700;
+const treeY = 750;
 
 this.add.image(900, treeY, "christmas-tree")
     .setOrigin(0.5, 1)
