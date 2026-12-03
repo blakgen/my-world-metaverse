@@ -484,7 +484,7 @@ drawWorld() {
 
 // 1. 원형 발판
 this.add.image(900, 760, "christmas-platform")
-    .setDisplaySize(1008, 372)
+    .setDisplaySize(850, 315)
     .setDepth(-89);
 
 // 2. 크리스마스 트리
@@ -492,7 +492,7 @@ const treeY = 750;
 
 this.add.image(900, treeY, "christmas-tree")
     .setOrigin(0.5, 1)
-    .setDisplaySize(720, 870)
+    .setDisplaySize(576, 696)
     .setDepth(treeY);
 
 
