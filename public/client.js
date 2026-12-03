@@ -384,7 +384,7 @@ this.load.image(
     });
 
     snowGraphics.fillStyle(0xffffff, 1);
-    snowGraphics.fillCircle(4, 4, 8, 8);
+    snowGraphics.fillCircle(8, 8,5);
     snowGraphics.generateTexture("snow-particle", 16, 16);
     snowGraphics.destroy();
 
@@ -416,8 +416,8 @@ this.load.image(
                 min: 0.75,
                 max: 1
             },
-            frequency: 25,
-            quantity: 2
+            frequency: 65,
+            quantity: 1
         }
     );
 
