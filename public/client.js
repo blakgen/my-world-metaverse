@@ -349,7 +349,7 @@ this.load.image(
     "christmas-platform",
     "assets/objects/christmas-platform.png"
 );
-
+}
     create() {
 
         gameScene = this;
