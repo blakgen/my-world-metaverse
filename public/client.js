@@ -350,12 +350,6 @@ this.load.image(
     "assets/objects/christmas-platform.png"
 );
 
-this.load.image(
-    "christmas-tree-front",
-    "assets/objects/christmas-tree-front.png"
-);
-}
-
     create() {
 
         gameScene = this;
