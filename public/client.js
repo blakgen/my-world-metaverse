@@ -377,6 +377,59 @@ this.load.image(
         );
 
         this.drawWorld();
+       
+    // =====================================
+    // CHRISTMAS SNOW EFFECT
+    // =====================================
+
+    // 눈송이 텍스처 생성
+    const snowGraphics = this.make.graphics({
+        x: 0,
+        y: 0,
+        add: false
+    });
+
+    snowGraphics.fillStyle(0xffffff, 1);
+    snowGraphics.fillCircle(8, 8, 5);
+    snowGraphics.generateTexture("snow-particle", 16, 16);
+    snowGraphics.destroy();
+
+    // 눈 내리는 파티클
+    this.snowEmitter = this.add.particles(
+        0,
+        0,
+        "snow-particle",
+        {
+            x: {
+                min: 0,
+                max: world.width
+            },
+            y: -20,
+            lifespan: 12000,
+            speedY: {
+                min: 35,
+                max: 85
+            },
+            speedX: {
+                min: -15,
+                max: 15
+            },
+            scale: {
+                min: 0.2,
+                max: 0.7
+            },
+            alpha: {
+                min: 0.35,
+                max: 0.85
+            },
+            frequency: 90,
+            quantity: 1
+        }
+    );
+
+    // 눈을 물체 앞쪽에 표시
+    this.snowEmitter.setDepth(9000);
+
 
         // 키보드 입력
         this.keys = this.input.keyboard.addKeys(
