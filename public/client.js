@@ -450,9 +450,13 @@ preload() {
     this.load.image("plaza-tile", "assets/tiles/plaza.png");
     this.load.image("snow-footprints", "assets/tiles/snow-footprints.png");
    // 크리스마스 트리
-this.load.image(
-    "christmas-tree",
-    "assets/objects/christmas-tree.png"
+   this.load.image(
+       "christmas-tree",
+       "assets/objects/christmas-tree.png"
+   // 소원 우체통
+   this.load.image(
+       "wish-mailbox",
+       "assets/objects/wish-mailbox.png"
 );
 
 // 크리스마스 발판
@@ -480,7 +484,30 @@ this.load.image(
             world.width,
             world.height
         );
+       // =====================================
+      // 공통 상호작용 시스템
+      // =====================================
 
+      this.interactables = [];
+
+      this.interactionHint = this.add.text(
+          0,
+          0,
+          "E  상호작용",
+          {
+              fontSize: "15px",
+              fontStyle: "bold",
+              color: "#ffffff",
+              backgroundColor: "#276342",
+              padding: { x: 10, y: 7 }
+          }
+      );
+
+      this.interactionHint
+          .setOrigin(0.5, 1)
+          .setDepth(100000)
+          .setVisible(false);
+       
         this.drawWorld();
         this.renderWishNotes();
        
