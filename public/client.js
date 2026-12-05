@@ -689,7 +689,7 @@ this.wishMailbox = this.add.image(900, 880, "wish-mailbox")
 this.interactables.push({
     x: 900,
     y: 930,
-    radius: 180,
+    radius: 75,
     label: "소원 빌기",
     action: () => openWishWrite()
 });
