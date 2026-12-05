@@ -492,18 +492,6 @@ footer {
    소원나무
 ===================================== */
 
-#wishOpenButton {
-  position: absolute;
-  z-index: 5;
-  left: 12px;
-  top: 12px;
-  background: #d9a441;
-  color: #35220c;
-  padding: 10px 14px;
-  border: 1px solid #f5d78c;
-  box-shadow: 0 3px 12px #0005;
-}
-
 .wish-modal {
   display: none;
   position: fixed;
