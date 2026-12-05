@@ -588,3 +588,30 @@ footer {
     font-size: 12px;
   }
 }
+/* 모바일 상호작용 버튼 */
+.mobile-interact-button {
+    display: none;
+    position: fixed;
+    right: 28px;
+    bottom: 150px;
+    z-index: 10000;
+
+    padding: 15px 22px;
+    border: 2px solid #f5d78c;
+    border-radius: 14px;
+
+    background: #d9a441;
+    color: #35220c;
+
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #0005;
+}
+
+@media (max-width: 768px) {
+    .mobile-interact-button {
+        font-size: 15px;
+        padding: 14px 20px;
+    }
+}
