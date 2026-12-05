@@ -66,7 +66,7 @@ io.on("connection", (socket) => {
   };
   const player = {
     id: socket.id,
-    name: "주",
+    name: "주민",
     x: spawn.x,
     y: spawn.y,
     color: Math.floor(Math.random() * 0xffffff)
