@@ -758,6 +758,21 @@ renderWishNotes() {
         this.wishNotes.push(noteGroup);
     });
 }
+   // =====================================
+   // 공통 상호작용 오브젝트 등록
+   // =====================================
+
+   registerInteraction(data) {
+
+       this.interactables.push({
+           x: data.x,
+           y: data.y,
+           radius: data.radius || 90,
+           label: data.label || "E 상호작용",
+           action: data.action
+       });
+
+   }
     addPlayer(p) {
 
         if (this.sprites.has(p.id)) {
@@ -910,17 +925,53 @@ renderWishNotes() {
                 active.tagName === "TEXTAREA" ||
                 active.isContentEditable
             );
-       // 트리 근처에서 E 키를 누르면 소원 작성
-         if (
-             !isTyping &&
-             Phaser.Input.Keyboard.JustDown(this.keys.E) &&
-             Math.abs(me.x - 900) < 190 &&
-             me.y > 680 &&
-             me.y < 1000
-         ) {
-             openWishWrite();
-         }
+      // =====================================
+      // 공통 E 키 상호작용 처리
+      // =====================================
 
+      let nearestInteraction = null;
+      let nearestDistance = Infinity;
+
+      if (!isTyping) {
+          this.interactables.forEach(object => {
+              const distance = Phaser.Math.Distance.Between(
+                  me.x,
+                  me.y,
+                  object.x,
+                  object.y
+              );
+
+              if (
+                  distance <= object.radius &&
+                  distance < nearestDistance
+              ) {
+                  nearestDistance = distance;
+                  nearestInteraction = object;
+              }
+          });
+      }
+
+      // 상호작용 안내 표시
+      if (nearestInteraction) {
+          this.interactionHint
+              .setText(nearestInteraction.label)
+              .setPosition(
+                  nearestInteraction.x,
+                  nearestInteraction.y - 85
+              )
+              .setVisible(true);
+      } else {
+          this.interactionHint.setVisible(false);
+      }
+
+      // E 키 실행
+      if (
+          !isTyping &&
+          nearestInteraction &&
+          Phaser.Input.Keyboard.JustDown(this.keys.E)
+      ) {
+          nearestInteraction.action();
+      }
         // PC 키보드 조작
         if (!isTyping) {
 
