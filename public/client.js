@@ -1138,12 +1138,21 @@ new Phaser.Game({
 
     scene: [WorldScene]
 });
-// 모바일 상호작용 버튼 터치
-document.getElementById("mobileInteractButton")
-    ?.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
 
-        if (gameScene?.nearestInteraction) {
+// 모바일 상호작용 버튼
+const mobileInteractButton =
+    document.getElementById("mobileInteractButton");
+
+if (mobileInteractButton) {
+    mobileInteractButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (
+            gameScene &&
+            gameScene.nearestInteraction
+        ) {
             gameScene.nearestInteraction.action();
         }
     });
+}
