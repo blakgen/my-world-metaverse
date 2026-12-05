@@ -895,15 +895,15 @@ if (
                 active.isContentEditable
             );
        // 트리 근처에서 E 키를 누르면 소원 작성
-if (
-    !isTyping &&
-    Phaser.Input.Keyboard.JustDown(this.keys.E) &&
-    Math.abs(me.x - 900) < 190 &&
-    me.y > 680 &&
-    me.y < 1000
-) {
-    openWishWrite();
-}
+         if (
+             !isTyping &&
+             Phaser.Input.Keyboard.JustDown(this.keys.E) &&
+             Math.abs(me.x - 900) < 190 &&
+             me.y > 680 &&
+             me.y < 1000
+         ) {
+             openWishWrite();
+         }
 
         // PC 키보드 조작
         if (!isTyping) {
