@@ -872,7 +872,7 @@ renderWishNotes() {
         const s = this.sprites.get(p.id);
 
         if (s) {
-            s.label.setText(p.name || "탐험가");
+            s.label.setText(p.name || "주민");
         }
     }
 
