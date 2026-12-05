@@ -685,6 +685,15 @@ this.wishMailbox = this.add.image(900, 930, "wish-mailbox")
     .setOrigin(0.5, 1)
     .setDisplaySize(140, 140)
     .setDepth(8500);
+// 우체통 상호작용 등록
+this.interactables.push({
+    x: 900,
+    y: 930,
+    radius: 180,
+    label: "E 소원 작성",
+    action: () => openWishWrite()
+});
+   
 
     // 맵 테두리
     const border = this.add.graphics();
