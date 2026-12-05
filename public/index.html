@@ -36,6 +36,46 @@
       <section class="world-wrap">
 
         <div id="game"></div>
+        <!-- 소원나무 버튼 -->
+<button id="wishOpenButton" type="button">
+  🎄 소원나무
+</button>
+
+<!-- 소원 작성 및 열람 창 -->
+<div id="wishModal" class="wish-modal">
+  <div class="wish-box">
+
+    <button id="wishCloseButton" class="wish-close" type="button">
+      ✕
+    </button>
+
+    <h2 id="wishTitle">🎄 소원나무</h2>
+
+    <div id="wishWriteArea">
+      <p>올해 이루고 싶은 소원을 적어보세요.</p>
+
+      <textarea
+        id="wishInput"
+        maxlength="100"
+        placeholder="나의 소원은..."
+      ></textarea>
+
+      <div id="wishCharCount">0 / 100</div>
+
+      <button id="wishSubmitButton" type="button">
+        소원 걸기
+      </button>
+    </div>
+
+    <div id="wishViewArea" style="display:none;">
+      <p id="wishAuthor"></p>
+      <p id="wishContent"></p>
+    </div>
+
+    <p id="wishMessage"></p>
+
+  </div>
+</div>
 
         <div class="name-card">
           <label for="playerName">내 이름</label>
