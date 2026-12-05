@@ -591,27 +591,30 @@ footer {
 /* 모바일 상호작용 버튼 */
 .mobile-interact-button {
     display: none;
-    position: fixed;
-    right: 28px;
-    bottom: 150px;
-    z-index: 10000;
+    width: 100%;
+    margin-top: 9px;
+    padding: 11px 8px;
 
-    padding: 15px 22px;
     border: 2px solid #f5d78c;
-    border-radius: 14px;
+    border-radius: 10px;
 
     background: #d9a441;
     color: #35220c;
 
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
+    touch-action: manipulation;
     box-shadow: 0 4px 12px #0005;
 }
 
-@media (max-width: 768px) {
-    .mobile-interact-button {
-        font-size: 15px;
-        padding: 14px 20px;
+/* 가까운 상호작용 대상이 있을 때만 표시 */
+@media (max-width: 900px) {
+    .mobile-interact-button.is-visible {
+        display: block;
+    }
+
+    .control-panel {
+        min-height: 235px;
     }
 }
