@@ -323,8 +323,6 @@ function openWishView(wish) {
     wishMessage.textContent = "";
 }
 
-document.getElementById("wishOpenButton").addEventListener("click", openWishWrite);
-
 document.getElementById("wishCloseButton").addEventListener("click", () => {
     wishModal.classList.remove("show");
 });
