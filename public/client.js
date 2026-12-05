@@ -1027,17 +1027,49 @@ renderWishNotes() {
 
             const delta = this.game.loop.delta / 1000;
 
-            me.x = Phaser.Math.Clamp(
-                me.x + (dx / len) * 220 * delta,
-                24,
-                world.width - 24
-            );
+        // 이동 거리 계산
+        const moveX = (dx / len) * 220 * delta;
+        const moveY = (dy / len) * 220 * delta;
 
-            me.y = Phaser.Math.Clamp(
-                me.y + (dy / len) * 220 * delta,
-                24,
-                world.height - 24
-            );
+        // 장애물 충돌 검사
+        const isBlocked = (x, y) => {
+
+            // 1. 크리스마스트리 밑동
+            const treeCollision =
+                Math.pow((x - 900) / 85, 2) +
+                Math.pow((y - 700) / 65, 2) < 1;
+
+            // 2. 소원 우체통
+            const mailboxCollision =
+                x > 860 &&
+                x < 940 &&
+                y > 810 &&
+                y < 930;
+
+            return treeCollision || mailboxCollision;
+        };
+
+        // 가로 이동 검사
+        const nextX = Phaser.Math.Clamp(
+            me.x + moveX,
+            24,
+            world.width - 24
+        );
+
+        if (!isBlocked(nextX, me.y)) {
+            me.x = nextX;
+        }
+
+        // 세로 이동 검사
+        const nextY = Phaser.Math.Clamp(
+            me.y + moveY,
+            24,
+            world.height - 24
+        );
+        
+        if (!isBlocked(me.x, nextY)) {
+            me.y = nextY;
+        }
 
             this.movePlayer(
                 selfId,
