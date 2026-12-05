@@ -9,11 +9,27 @@
 }
 
 html,
+html,
 body {
-  margin: 0;
-  min-height: 100%;
-  background: #B22222;
-  color: #e8eef9;
+    margin: 0;
+    min-height: 100%;
+    background-color: #B22222;
+    background-image:
+        linear-gradient(
+            90deg,
+            transparent calc(50% - 18px),
+            #267A4B calc(50% - 18px),
+            #267A4B calc(50% + 18px),
+            transparent calc(50% + 18px)
+        ),
+        linear-gradient(
+            0deg,
+            transparent calc(50% - 18px),
+            #267A4B calc(50% - 18px),
+            #267A4B calc(50% + 18px),
+            transparent calc(50% + 18px)
+        );
+    color: #e8eef9;
 }
 
 body {
