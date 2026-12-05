@@ -56,7 +56,7 @@ function getKoreaDate() {
 }
 
 function safeName(value) {
-  return String(value || "탐험가").replace(/[<>]/g, "").trim().slice(0, 16) || "탐험가";
+  return String(value || "주민").replace(/[<>]/g, "").trim().slice(0, 16) || "주민";
 }
 
 io.on("connection", (socket) => {
@@ -66,7 +66,7 @@ io.on("connection", (socket) => {
   };
   const player = {
     id: socket.id,
-    name: "탐험가",
+    name: "주",
     x: spawn.x,
     y: spawn.y,
     color: Math.floor(Math.random() * 0xffffff)
