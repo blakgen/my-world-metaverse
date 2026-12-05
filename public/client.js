@@ -101,6 +101,18 @@ if (joystickBase && joystickKnob) {
 ========================================= */
 
 const socket = io();
+// =====================================
+// 소원나무 브라우저 ID
+// =====================================
+
+let browserId = localStorage.getItem("myWorldBrowserId");
+
+if (!browserId) {
+    browserId = crypto.randomUUID();
+    localStorage.setItem("myWorldBrowserId", browserId);
+}
+
+let wishes = [];
 
 const connectionDot = document.getElementById("connectionDot");
 const connectionText = document.getElementById("connectionText");
@@ -198,6 +210,8 @@ socket.on("connect", () => {
 
     connectionDot.classList.add("connected");
     connectionText.textContent = "서버 연결됨";
+
+    socket.emit("getWishes");
 });
 
 socket.on("disconnect", () => {
@@ -275,6 +289,103 @@ socket.on("playerLeft", (id) => {
 socket.on("chat", (m) => {
 
     addMessage(m.name, m.text);
+});
+// =====================================
+// 소원나무 창
+// =====================================
+
+const wishModal = document.getElementById("wishModal");
+const wishInput = document.getElementById("wishInput");
+const wishMessage = document.getElementById("wishMessage");
+
+function openWishWrite() {
+    wishModal.classList.add("show");
+
+    document.getElementById("wishTitle").textContent = "🎄 소원나무";
+    document.getElementById("wishWriteArea").style.display = "block";
+    document.getElementById("wishViewArea").style.display = "none";
+
+    wishMessage.textContent = "";
+}
+
+function openWishView(wish) {
+    wishModal.classList.add("show");
+
+    document.getElementById("wishTitle").textContent = "걸려 있는 소원";
+    document.getElementById("wishWriteArea").style.display = "none";
+    document.getElementById("wishViewArea").style.display = "block";
+
+    document.getElementById("wishAuthor").textContent =
+        `${wish.name}님의 소원`;
+
+    document.getElementById("wishContent").textContent = wish.text;
+
+    wishMessage.textContent = "";
+}
+
+document.getElementById("wishOpenButton").addEventListener("click", openWishWrite);
+
+document.getElementById("wishCloseButton").addEventListener("click", () => {
+    wishModal.classList.remove("show");
+});
+
+wishModal.addEventListener("click", (event) => {
+    if (event.target === wishModal) {
+        wishModal.classList.remove("show");
+    }
+});
+
+// 글자 수 표시
+wishInput.addEventListener("input", () => {
+    document.getElementById("wishCharCount").textContent =
+        `${wishInput.value.length} / 100`;
+});
+
+// 소원 제출
+document.getElementById("wishSubmitButton").addEventListener("click", () => {
+    const text = wishInput.value.trim();
+
+    if (!text) {
+        wishMessage.textContent = "소원 내용을 입력해 주세요.";
+        return;
+    }
+
+    socket.emit("addWish", {
+        browserId,
+        text
+    });
+});
+
+// 서버 응답
+socket.on("wishResult", (result) => {
+    wishMessage.textContent = result.message;
+
+    if (result.success) {
+        wishInput.value = "";
+        document.getElementById("wishCharCount").textContent = "0 / 100";
+
+        setTimeout(() => {
+            wishModal.classList.remove("show");
+        }, 1000);
+    }
+});
+
+// 저장된 소원 목록 수신
+socket.on("wishList", (list) => {
+    wishes = Array.isArray(list) ? list : [];
+
+    if (gameScene) {
+        gameScene.renderWishNotes();
+    }
+});
+
+// 새 소원 실시간 수신
+socket.on("wishAdded", (wish) => {
+    wishes.push(wish);
+
+    if (gameScene) {
+        gameScene.renderWishNotes();
+    }
 });
 
 
@@ -371,6 +482,7 @@ this.load.image(
         );
 
         this.drawWorld();
+        this.renderWishNotes();
        
     // =====================================
     // CHRISTMAS SNOW EFFECT
@@ -427,7 +539,7 @@ this.load.image(
 
         // 키보드 입력
         this.keys = this.input.keyboard.addKeys(
-            "W,A,S,D,UP,DOWN,LEFT,RIGHT",
+            "W,A,S,D,UP,DOWN,LEFT,RIGHT,E",
             false
         );
 
@@ -551,6 +663,74 @@ this.add.image(900, treeY, "christmas-tree")
     border.setDepth(-80);
 }
 
+   // =====================================
+// 소원 쪽지 생성
+// =====================================
+
+renderWishNotes() {
+
+    if (this.wishNotes) {
+        this.wishNotes.forEach(note => note.destroy());
+    }
+
+    this.wishNotes = [];
+
+    // 최근 소원 12개 표시
+    const positions = [
+        [755, 390], [830, 330], [925, 350], [1020, 410],
+        [720, 500], [800, 465], [990, 480], [1070, 530],
+        [760, 600], [860, 560], [960, 590], [1040, 630]
+    ];
+
+    const visibleWishes = wishes.slice(-12);
+
+    visibleWishes.forEach((wish, index) => {
+
+        const [x, y] = positions[index];
+
+        const paper = this.add.rectangle(
+            x,
+            y,
+            58,
+            42,
+            0xffedbd
+        );
+
+        paper.setStrokeStyle(2, 0xb58b4b);
+        paper.setDepth(8500);
+        paper.setRotation((index % 2 === 0 ? -1 : 1) * 0.08);
+        paper.setInteractive({ useHandCursor: true });
+
+        const text = this.add.text(
+            x,
+            y,
+            "소원",
+            {
+                fontSize: "13px",
+                color: "#68451f",
+                fontStyle: "bold"
+            }
+        );
+
+        text.setOrigin(0.5);
+        text.setDepth(8501);
+        text.setRotation(paper.rotation);
+
+        paper.on("pointerdown", () => {
+            openWishView(wish);
+        });
+
+        text.setInteractive({ useHandCursor: true });
+        text.on("pointerdown", () => {
+            openWishView(wish);
+        });
+
+        const noteGroup = this.add.container(0, 0, [paper, text]);
+        noteGroup.setDepth(8500);
+
+        this.wishNotes.push(noteGroup);
+    });
+}
     addPlayer(p) {
 
         if (this.sprites.has(p.id)) {
@@ -689,6 +869,26 @@ this.add.image(900, treeY, "christmas-tree")
         const me = playerData.get(selfId);
 
         if (!me) return;
+       // 트리 근처에서 E 키를 누르면 소원 작성
+const activeElement = document.activeElement;
+
+const isTyping =
+    activeElement &&
+    (
+        activeElement.tagName === "INPUT" ||
+        activeElement.tagName === "TEXTAREA" ||
+        activeElement.isContentEditable
+    );
+
+if (
+    !isTyping &&
+    Phaser.Input.Keyboard.JustDown(this.keys.E) &&
+    Math.abs(me.x - 900) < 190 &&
+    me.y > 680 &&
+    me.y < 1000
+) {
+    openWishWrite();
+}
 
         let dx = 0;
         let dy = 0;
