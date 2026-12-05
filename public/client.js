@@ -1051,12 +1051,12 @@ renderWishNotes() {
                 Math.pow((x - 900) / 85, 2) +
                 Math.pow((y - 700) / 65, 2) < 1;
 
-            // 2. 소원 우체통
+            // 2. 소원 우체통 실제 밑부분만 충돌 처리
             const mailboxCollision =
-                x > 860 &&
-                x < 940 &&
-                y > 810 &&
-                y < 930;
+                x > 882 &&
+                x < 918 &&
+                y > 840 &&
+                y < 875;
 
             return treeCollision || mailboxCollision;
         };
