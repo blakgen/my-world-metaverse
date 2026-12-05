@@ -823,7 +823,7 @@ renderWishNotes() {
         const label = this.add.text(
             0,
             -34,
-            p.name || "유저",
+            p.name || "주",
             {
                 fontFamily: "sans-serif",
                 fontSize: "13px",
