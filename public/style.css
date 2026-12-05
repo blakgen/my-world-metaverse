@@ -487,3 +487,116 @@ footer {
     min-height: 280px;
   }
 }
+
+/* =====================================
+   소원나무
+===================================== */
+
+#wishOpenButton {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  top: 12px;
+  background: #d9a441;
+  color: #35220c;
+  padding: 10px 14px;
+  border: 1px solid #f5d78c;
+  box-shadow: 0 3px 12px #0005;
+}
+
+.wish-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #0009;
+}
+
+.wish-modal.show {
+  display: flex;
+}
+
+.wish-box {
+  position: relative;
+  width: min(100%, 380px);
+  padding: 28px 22px 22px;
+  border: 2px solid #d9b66c;
+  border-radius: 18px;
+  background: #fff8e8;
+  color: #47321d;
+  box-shadow: 0 15px 50px #0007;
+  text-align: center;
+}
+
+.wish-box h2 {
+  margin: 0 0 18px;
+  color: #276342;
+}
+
+.wish-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 10px;
+  background: #eadfc9;
+  color: #47321d;
+}
+
+#wishInput {
+  width: 100%;
+  height: 110px;
+  margin-top: 10px;
+  resize: none;
+  color: #47321d;
+  background: #fff;
+  border: 1px solid #d9c69e;
+  font-size: 14px;
+}
+
+#wishCharCount {
+  margin: 5px 0 12px;
+  color: #8c7b61;
+  font-size: 12px;
+  text-align: right;
+}
+
+#wishSubmitButton {
+  width: 100%;
+  background: #276342;
+  color: white;
+}
+
+#wishMessage {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: #a34b36;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#wishAuthor {
+  color: #8a6b37;
+  font-weight: bold;
+}
+
+#wishContent {
+  padding: 18px;
+  border-radius: 12px;
+  background: #fff;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* 모바일 */
+@media (max-width: 900px) {
+  #wishOpenButton {
+    left: 8px;
+    top: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
