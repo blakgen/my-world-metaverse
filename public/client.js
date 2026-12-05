@@ -453,6 +453,7 @@ preload() {
    this.load.image(
        "christmas-tree",
        "assets/objects/christmas-tree.png"
+   );
    // 소원 우체통
    this.load.image(
        "wish-mailbox",
