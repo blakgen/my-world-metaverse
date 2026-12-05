@@ -962,6 +962,16 @@ renderWishNotes() {
               }
           });
       }
+      // 모바일 버튼 표시 상태 갱신
+      const mobileButton = document.getElementById("mobileInteractButton");
+
+      if (mobileButton) {
+          mobileButton.style.display =
+              nearestInteraction ? "block" : "none";
+      }
+
+      // 현재 상호작용 대상 저장
+      this.nearestInteraction = nearestInteraction;
 
       // 상호작용 안내 표시
       if (nearestInteraction) {
@@ -1126,3 +1136,10 @@ new Phaser.Game({
 
     scene: [WorldScene]
 });
+// 모바일 상호작용 버튼 클릭
+document.getElementById("mobileInteractButton")
+    ?.addEventListener("click", () => {
+        if (gameScene?.nearestInteraction) {
+            gameScene.nearestInteraction.action();
+        }
+    });
