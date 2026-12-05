@@ -690,7 +690,7 @@ this.interactables.push({
     x: 900,
     y: 930,
     radius: 180,
-    label: "E 소원 작성",
+    label: "소원 빌기",
     action: () => openWishWrite()
 });
    
