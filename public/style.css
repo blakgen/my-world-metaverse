@@ -12,8 +12,8 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background: #0b1220;
-  color: #e8eef9;
+  background: #35101f;
+  color: #f8edf1;
 }
 
 body {
@@ -152,11 +152,16 @@ input:focus {
 button {
   border: 0;
   border-radius: 8px;
-  background: #62d7ad;
-  color: #10221d;
+  background: #238653;
+  color: #ffffff;
   padding: 10px 13px;
   font-weight: 800;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #2da66a;
 }
 
 button:hover {
@@ -196,7 +201,7 @@ button:hover {
   padding: 14px;
   border: 1px solid #26364c;
   border-radius: 14px;
-  background: #111c2c;
+  background: #481b2d;
 }
 
 .panel-title {
@@ -222,7 +227,7 @@ button:hover {
   overflow-wrap: anywhere;
   padding: 10px;
   border-radius: 10px;
-  background: #0c1523;
+  background: #2b101c;
   font-size: 13px;
   line-height: 1.55;
 }
