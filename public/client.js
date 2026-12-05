@@ -681,9 +681,9 @@ this.add.image(900, treeY, "christmas-tree")
     .setDepth(treeY);
 
 // 소원 우체통
-this.wishMailbox = this.add.image(900, 900, "wish-mailbox")
+this.wishMailbox = this.add.image(900, 600, "wish-mailbox")
     .setOrigin(0.5, 1)
-    .setDisplaySize(70, 70)
+    .setDisplaySize(300, 300)
     .setDepth(8500);
 
     // 맵 테두리
