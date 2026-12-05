@@ -869,18 +869,7 @@ renderWishNotes() {
         const me = playerData.get(selfId);
 
         if (!me) return;
-       // 트리 근처에서 E 키를 누르면 소원 작성
-
-if (
-    !isTyping &&
-    Phaser.Input.Keyboard.JustDown(this.keys.E) &&
-    Math.abs(me.x - 900) < 190 &&
-    me.y > 680 &&
-    me.y < 1000
-) {
-    openWishWrite();
-}
-
+      
         let dx = 0;
         let dy = 0;
 
