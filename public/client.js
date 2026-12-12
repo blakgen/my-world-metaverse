@@ -463,6 +463,34 @@ this.load.image(
     "christmas-platform",
     "assets/objects/christmas-platform.png"
 );
+   // =====================================
+   // 크리스마스 마을 건물 이미지
+   // =====================================
+
+   this.load.image(
+       "train-station",
+       "assets/buildings/train-station.png"
+   );
+   
+   this.load.image(
+       "cottage-shop",
+       "assets/buildings/cottage-shop.png"
+   );
+
+   this.load.image(
+       "bakery",
+       "assets/buildings/bakery.png"
+   );
+
+   this.load.image(
+       "brick-house",
+       "assets/buildings/brick-house.png"
+   );
+
+   this.load.image(
+       "town-hall-clock",
+       "assets/buildings/town-hall-clock.png"
+   );
 }
     create() {
 
@@ -658,7 +686,7 @@ drawWorld() {
     });
 
     // 중앙 광장
-    this.add.image(900, 760, "plaza-tile")
+    this.add.image(1600, 1200, "plaza-tile")
         .setDisplaySize(432, 432)
         .setDepth(-89);
    
@@ -668,28 +696,28 @@ drawWorld() {
 ===================================== */
 
 // 1. 원형 발판
-this.add.image(900, 760, "christmas-platform")
+this.add.image(1600, 1200, "christmas-platform")
     .setDisplaySize(850, 315)
     .setDepth(-89);
 
 // 2. 크리스마스 트리
 const treeY = 750;
 
-this.add.image(900, treeY, "christmas-tree")
+this.add.image(1600, treeY, "christmas-tree")
     .setOrigin(0.5, 1)
     .setDisplaySize(576, 696)
     .setDepth(treeY);
 
 // 소원 우체통
-this.wishMailbox = this.add.image(900, 880, "wish-mailbox")
+this.wishMailbox = this.add.image(1600, 1325, "wish-mailbox")
     .setOrigin(0.5, 1)
     .setDisplaySize(140, 140)
     .setDepth(8500);
 // 우체통 상호작용 등록
 this.interactables.push({
-    x: 900,
-    y: 930,
-    radius: 75,
+    x: 1600,
+    y: 1335,
+    radius: 55,
     label: "소원 빌기",
     action: () => openWishWrite()
 });
@@ -700,6 +728,115 @@ this.interactables.push({
     border.lineStyle(10, 0xc5d7e5, 0.9);
     border.strokeRect(0, 0, world.width, world.height);
     border.setDepth(-80);
+   // =====================================
+// 크리스마스 마을 건물 배치
+// =====================================
+
+// 건물 충돌 영역 초기화
+this.buildingCollisions = [];
+
+// 건물 생성 함수
+const addBuilding = (
+    x,
+    y,
+    image,
+    width,
+    height,
+    collisionWidth,
+    collisionHeight
+) => {
+
+    const building = this.add.image(x, y, image)
+        .setOrigin(0.5, 1)
+        .setDisplaySize(width, height)
+        .setDepth(y);
+
+    // 건물 앞쪽 벽 충돌 영역
+    this.buildingCollisions.push({
+        left: x - collisionWidth / 2,
+        right: x + collisionWidth / 2,
+        top: y - collisionHeight,
+        bottom: y
+    });
+
+    return building;
+};
+
+
+// =====================================
+// 북쪽 중앙 - 기차역
+// =====================================
+
+addBuilding(
+    1600, 530,
+    "train-station",
+    700, 467,
+    620, 105
+);
+
+
+// =====================================
+// 서쪽 주거 구역
+// =====================================
+
+addBuilding(
+    500, 850,
+    "cottage-shop",
+    350, 320,
+    300, 100
+);
+
+addBuilding(
+    1050, 850,
+    "brick-house",
+    350, 320,
+    300, 100
+);
+
+addBuilding(
+    500, 1750,
+    "brick-house",
+    350, 320,
+    300, 100
+);
+
+
+// =====================================
+// 동쪽 상점 구역
+// =====================================
+
+addBuilding(
+    2700, 850,
+    "bakery",
+    380, 315,
+    330, 100
+);
+
+addBuilding(
+    2150, 850,
+    "brick-house",
+    350, 320,
+    300, 100
+);
+
+addBuilding(
+    2700, 1750,
+    "cottage-shop",
+    350, 320,
+    300, 100
+);
+
+
+// =====================================
+// 남쪽 중앙 - 시청 시계탑
+// =====================================
+
+addBuilding(
+    1600, 2350,
+    "town-hall-clock",
+    700, 467,
+    620, 115
+);
 }
 
    // =====================================
@@ -716,9 +853,9 @@ renderWishNotes() {
 
     // 최근 소원 12개 표시
     const positions = [
-        [755, 390], [830, 330], [925, 350], [1020, 410],
-        [720, 500], [800, 465], [990, 480], [1070, 530],
-        [760, 600], [860, 560], [960, 590], [1040, 630]
+        [1455, 790], [1530, 730], [1625, 750], [1720, 810],
+        [1420, 900], [1500, 865], [1690, 880], [1770, 930],
+        [1460, 1000], [1560, 960], [1660, 990], [1740, 1030]
     ];
 
     const visibleWishes = wishes.slice(-12);
@@ -1048,17 +1185,28 @@ renderWishNotes() {
 
             // 1. 크리스마스트리 밑동
             const treeCollision =
-                Math.pow((x - 900) / 85, 2) +
-                Math.pow((y - 700) / 65, 2) < 1;
+                Math.pow((x - 1600) / 85, 2) +
+                Math.pow((y - 1100) / 65, 2) < 1;
 
             // 2. 소원 우체통 실제 밑부분만 충돌 처리
             const mailboxCollision =
-                x > 882 &&
-                x < 918 &&
-                y > 840 &&
-                y < 875;
+                x > 1582 &&
+                x < 1618 &&
+                y > 1290 &&
+                y < 1320;
+           // 3. 건물 충돌 검사
+           const buildingCollision = (
+               this.buildingCollisions || []
+           ).some(rect =>
+               x > rect.left - 18 &&
+               x < rect.right + 18 &&
+               y > rect.top - 18 &&
+               y < rect.bottom + 18
+           );
 
-            return treeCollision || mailboxCollision;
+            return treeCollision ||
+                   mailboxCollision ||
+                   buildingCollision;
         };
 
         // 가로 이동 검사
