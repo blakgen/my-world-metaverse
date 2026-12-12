@@ -124,8 +124,8 @@ const chatInput = document.getElementById("chatInput");
 let selfId = null;
 
 let world = {
-    width: 1800,
-    height: 1200
+    width: 3200,
+    height: 2400
 };
 
 let gameScene = null;
