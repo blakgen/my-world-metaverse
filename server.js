@@ -11,7 +11,7 @@ const io = new Server(server);
 app.use(express.static("public"));
 
 const players = new Map();
-const WORLD = { width: 1800, height: 1200 };
+const WORLD = { width: 3200, height: 2400 };
 // =====================================
 // 소원나무 데이터 저장
 // =====================================
@@ -61,8 +61,8 @@ function safeName(value) {
 
 io.on("connection", (socket) => {
   const spawn = {
-    x: 200 + Math.random() * 1400,
-    y: 160 + Math.random() * 880
+    x: 2200 + Math.random() * 500,
+    y: 1950 + Math.random() * 300
   };
   const player = {
     id: socket.id,
